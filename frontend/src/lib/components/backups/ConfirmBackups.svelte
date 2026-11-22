@@ -59,6 +59,11 @@
     how !== null && (withSso ? how.confirmed : password.length > 0) && !busy && !network.offline
   );
 
+  // The password box takes the focus as it appears (see the markup below).
+  function takeFocus(box: HTMLInputElement) {
+    box.focus({ preventScroll: true });
+  }
+
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!ready) return;
@@ -84,9 +89,11 @@
     {:else if how}
       <label class="field">
         {YOUR_PASSWORD}
-        <!-- The sheet opens to ask for exactly this, so the box takes the focus. -->
-        <!-- svelte-ignore a11y_autofocus -->
+        <!-- The sheet opens to ask for exactly this, so the box takes the focus when it appears.
+             Not `autofocus`: the box comes only with the server's answer, and when that is slow
+             the sheet has already put the focus on Cancel, which `autofocus` leaves alone. -->
         <input
+          {@attach takeFocus}
           type="password"
           bind:value={password}
           autocomplete="current-password"
@@ -94,7 +101,6 @@
           autocapitalize="off"
           maxlength="4096"
           disabled={busy}
-          autofocus
         />
       </label>
     {/if}

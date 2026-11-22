@@ -221,6 +221,33 @@ test('lowering Keep so that backups go asks for the password, and Cancel changes
   expect(sent).toEqual([]);
 });
 
+test('a slow answer on how to confirm still puts the focus in the password box, for Keep and Back up now', async ({ page }) => {
+  // The box appears only once the server says this admin confirms with a password. When that
+  // answer came after the pop-up had opened, the focus went to Cancel and stayed there (a flaky
+  // test under load, and a slow server for a person). Each answer here waits until let go.
+  await pretendThereAreFour(page, 7);
+  const waiting: (() => void)[] = [];
+  await page.route('**/api/v1/your-data/delete-everything?action=*', async (route) => {
+    await new Promise<void>((letGo) => waiting.push(letGo));
+    await route.continue();
+  });
+  await page.goto('/settings/your-data');
+  for (const open of [
+    () => page.getByLabel('Keep').selectOption('2'),
+    () => page.getByRole('button', { name: 'Back up now' }).click()
+  ]) {
+    await open();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect(sheet.getByLabel('Your password')).toHaveCount(0);
+    await expect.poll(() => waiting.length).toBe(1);
+    waiting.shift()?.();
+    await expect(sheet.getByLabel('Your password')).toBeFocused();
+    await sheet.getByRole('button', { name: 'Cancel' }).click();
+    await expect(sheet).toHaveCount(0);
+  }
+});
+
 test('F257: a wrong password in the pop-up shows the one answer, empties the box and deletes nothing', async ({ page }) => {
   await pretendThereAreFour(page);
   // The server only asks for the password when backups really go, and this test has none to
