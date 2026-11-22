@@ -622,6 +622,34 @@
     border-bottom: none;
   }
 
+  /* Plan shopping has no card around its list, so each item paints its own surface: the "Usual
+     pack?" and "Another size" rows below the line are part of the item's card (F274). */
+  .plan:not(.trolley) {
+    /* As wide as the swipe area (which bleeds 14 px each side), so the surface has no step. The
+       divider is drawn inset by the same 14 px, as before. */
+    margin: 0 -14px;
+    padding: 0 14px;
+    border-bottom-color: transparent;
+    background:
+      linear-gradient(var(--color-divider), var(--color-divider)) left 14px bottom 0 /
+        calc(100% - 28px) 1px no-repeat border-box,
+      var(--color-surface);
+  }
+
+  .plan:not(.trolley):last-child {
+    background: var(--color-surface);
+  }
+
+  .plan:not(.trolley):first-child {
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
+  }
+
+  .plan:not(.trolley):last-child {
+    border-bottom-left-radius: var(--radius-xl);
+    border-bottom-right-radius: var(--radius-xl);
+  }
+
   /* The card's rounded corners, given to the swipe area inside the first and last row. */
   .item:first-child :global(.swipe),
   .item:first-child :global(.slide) {

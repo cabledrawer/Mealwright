@@ -87,6 +87,37 @@ test('an ingredient with no usual size keeps its amount and says there is no pac
   }
 });
 
+// F274 (cabledrawer 22 Nov): the "Usual pack for …?" row is part of its item's card, not a strip
+// hanging below it. The card is painted by an ancestor's background, so the pack row and the item
+// line must both sit on the same painted colour, and that colour must not be the page's.
+test('the "Usual pack?" row sits inside its item\'s card, on the same surface as the item line', async ({ page }) => {
+  const name = `Cornflour ${stamp()}`;
+  const k = await needing(page, name, { counted_as: 'weight', sizes: [] }, { amount: 45, unit: 'g' });
+  try {
+    await page.goto('/shopping');
+    const picks = row(page, name).getByRole('group', { name: `Usual pack for ${name}?` });
+    await expect(picks).toBeVisible();
+    const paint = (loc: typeof picks) =>
+      loc.evaluate((el) => {
+        let node: Element | null = el;
+        while (node) {
+          const c = getComputedStyle(node).backgroundColor;
+          if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c;
+          node = node.parentElement;
+        }
+        return 'none';
+      });
+    const line = row(page, name).getByRole('button', { name, exact: true });
+    const surface = await paint(line);
+    expect(surface).not.toBe('none');
+    expect(await paint(picks)).toBe(surface);
+    // And the surface is not the page's own colour.
+    expect(await page.locator('body').evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe(surface);
+  } finally {
+    await k.cleanUp();
+  }
+});
+
 test('another size is suggested under the row; Use this changes the line, and Undo puts it back', async ({ page }) => {
   const name = `Coconut milk ${stamp()}`;
   const k = await needing(
