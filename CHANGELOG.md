@@ -2,6 +2,12 @@
 
 All notable changes to Mealwright are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers follow the plan in `docs/spec.md` section 8: 0.N.0 per build milestone (not published), then MAJOR.MINOR.PATCH from 1.0.0.
 
+## [Unreleased]
+
+### Security
+
+- **minimatch warning fixed (GHSA-g3hv-75wg-m249, Moderate; GitHub Dependabot alert #1).** The lint tools are updated: eslint 10.11.0 → 10.15.0 and typescript-eslint 8.71.0 → 8.73.0, which bring minimatch 11.0.9 (was 10.2.6). Its scanner exception is gone from `frontend/osv-scanner.toml`; only the picomatch one is left. Dev tools only: nothing in the app or the image changes.
+
 ## [0.9.5] - 2026-11-21
 
 The release for the public trial. It gathers the three test versions (0.9.5-beta.1, beta.2 and beta.3) and the last fix round, and has no suffix. Import from Mealie, sign-in links and Reset password, people and single sign-on fixes, backups with photos and an export password, A4 printing, Settings redesigned, one set of API names and error codes, and a long list of fixes. Nothing new goes out of your house; the update check stays off until you switch it on.
