@@ -15,6 +15,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
 from mealwright import change_kinds, shopping
+from mealwright.aisles import with_new_aisles
 from mealwright.api.v1.context import Kitchen
 from mealwright.errors import CANT_UNDO, Problem
 from mealwright.history import FoodEdit, Tally
@@ -437,13 +438,15 @@ def restore(kitchen: Kitchen, change: Change, batch: shopping.Batch, tally: Tall
             else CANT_UNDO,
         )
     if model is Shop:
+        # A shop removed before 0.10.0 comes back with the five new aisles in its own order.
+        order = data["aisle_order"]
         db.add(
             Shop(
                 id=data["id"],
                 household_id=kitchen.household_id,
                 name=data["name"],
                 position=data["position"],
-                aisle_order=data["aisle_order"],
+                aisle_order=with_new_aisles(order) if isinstance(order, list) else order,
             )
         )
         db.flush()

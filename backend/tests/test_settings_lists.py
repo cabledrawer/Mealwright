@@ -9,6 +9,7 @@ from sqlalchemy import select
 from test_shopping import add as add_line
 from test_shopping import main_id
 
+from mealwright.aisles import NEW_AISLE_KEYS
 from mealwright.auth import hash_password
 from mealwright.models import ChangeLine, Food, ListItem, Place, Shop, StockLot
 
@@ -267,7 +268,32 @@ def test_removing_a_shop_keeps_its_aisle_order_for_undo(kitchen: TestClient) -> 
     removed = ok(kitchen.delete(f"{API}/shops/{aldi['id']}"))
     ok(kitchen.post(f"{API}/changes/{removed['change']['id']}/undo"))
     with db(kitchen) as session:
-        assert session.get(Shop, aldi["id"]).aisle_order == ["dairy", "bakery"]
+        # Undo adds the five 0.10.0 aisles (no Household and no Other here: at the end).
+        assert session.get(Shop, aldi["id"]).aisle_order == [
+            "dairy",
+            "bakery",
+            *NEW_AISLE_KEYS,
+        ]
+
+
+def test_undo_puts_the_five_new_aisles_after_household(kitchen: TestClient) -> None:
+    aldi = ok(kitchen.post(f"{API}/shops", json={"name": "Aldi"}), 201)
+    with db(kitchen) as session:
+        session.get(Shop, aldi["id"]).aisle_order = ["dairy", "household", "pets", "other"]
+        session.commit()
+    removed = ok(kitchen.delete(f"{API}/shops/{aldi['id']}"))
+    ok(kitchen.post(f"{API}/changes/{removed['change']['id']}/undo"))
+    with db(kitchen) as session:
+        assert session.get(Shop, aldi["id"]).aisle_order == [
+            "dairy",
+            "household",
+            "cleaning",
+            "toiletries",
+            "baby",
+            "health",
+            "pets",
+            "other",
+        ]
 
 
 def test_undo_is_refused_when_a_newer_shop_took_the_id(kitchen: TestClient) -> None:
