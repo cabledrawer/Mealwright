@@ -65,7 +65,7 @@
     </div>
     {#if addingPlace && placeId !== null}
       <NewPlace
-        notFood={item ? model.food(item.food_id)?.not_food : false}
+        notFood={item && model.food(item.food_id)?.not_food}
         onadded={(added) => {
           addingPlace = false;
           // Still ticked: put it there. Undone or removed meanwhile: the place is made, no more.
