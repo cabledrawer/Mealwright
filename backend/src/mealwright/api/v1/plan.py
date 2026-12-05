@@ -914,7 +914,6 @@ def add_plan_item(body: PlanItemIn, kitchen: Here, response: Response) -> PlanWr
             ):
                 raise not_found("That ingredient")
             if food.not_food:  # never in a plan (0.10.0, cabledrawer 4 Dec)
-                # Proposed, for cabledrawer.
                 raise Problem(
                     status.HTTP_422_UNPROCESSABLE_CONTENT,
                     "not_food",

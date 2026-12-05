@@ -908,6 +908,7 @@ From the whole-0.9 review and the 0.9.5 questions. The mockups are in `docs/mock
 - **Offline (cabledrawer 4 Dec).** No new offline rules. A Shopping tick on a not-food item works offline exactly like food, including putting it away in a Home place.
 - **Recent changes words (cabledrawer 5 Dec):** switching Not food reads "{name} is now marked as not an ingredient" and "{name} is marked as an ingredient again"; switching a place reads "Marked the place {name} as Home" or "as Kitchen".
 - **Phones keep both (cabledrawer 5 Dec):** a phone's catch-up carries each item's Not food and each place's Kitchen or Home, so its offline copy is complete.
+- **Words in use (cabledrawer 5 Dec):** a plan refuses a not-food item with "That item can't go in the plan."; the Ingredients filter's group is labelled "Show only"; the count line keeps "· shared by …" after "N not food" when the household shares.
 
 ### Decided for 0.11.0: Chores (cabledrawer 4–5 Dec)
 

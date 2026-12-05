@@ -1383,7 +1383,8 @@ All cabledrawer 12 Nov.
 - **The switch and the tick (cabledrawer 4 Dec):** **Not food**, with the hint **Kept out of recipes. It goes on the Household page when it’s in a Home place.** A not-food item's sheet is labelled **Edit item**; food keeps **Edit ingredient**.
 - **The filter (cabledrawer 4 Dec):** **All · Food · Not food**, All first. **Food** is the one place the word "food" is on screen alone, as that chip's label.
 - **Count line (mockup `Dark-IngredientsFilter10-Phone`):** **152 ingredients · 18 not food**, then the usual "shared by…" words. The tag on a not-food row in All is **Not food**.
-- **The filter's group name for screen readers (proposed, for cabledrawer):** **Show only** (the older chips keep **Show**).
+- **Words in use (cabledrawer 5 Dec):** the filter's group is labelled **Show only** (the older chips keep **Show**); a plan refuses a not-food item with **That item can’t go in the plan.**; the count line keeps **· shared by …** after **N not food**.
 - **The toast after the switch (proposed, for cabledrawer):** **<name> is now marked Not food** and **<name> is no longer marked Not food**.
-- **Adding a not-food item to the plan (proposed, for cabledrawer):** **That item can’t go in the plan.**
+- **Adding a not-food item to a recipe (proposed, for cabledrawer):** **That item can’t go in a recipe.** A line that already uses the item keeps it.
 - **The desktop side panel for a not-food item (proposed, for cabledrawer):** labelled **Edit item**, as the phone's sheet is.
+- **Not food tick (cabledrawer 5 Dec):** left out of the new-item dialog when the item is made for a recipe line (it is food).
