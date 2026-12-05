@@ -150,7 +150,7 @@ Seven habits taken from apps known for good front ends (GOV.UK, Monzo, Linear, A
 
 **One-liner:** A self-hosted kitchen app that knows what's in your cupboards. You plan meals and batch cooks, it builds your shopping list from what's actually missing, keeps the pantry up to date as you shop and cook, and shows nutrition per serving where the recipe provides it.
 
-**Audience:** broad, not just cabledrawer's household.
+**Audience (cabledrawer 4 Dec; replaces "broad, not just cabledrawer's household"):** cabledrawer's own household. Mealwright is a self-hosted app for personal use. The repo stays public and development carries on as before. Design choices are made for his household; choices made earlier for a wider audience stay unless cabledrawer changes them.
 
 - **Meal prepper:** cooks in bulk once or twice a week, portions it out over several days. Needs batch planning (cook day → portions → days covered), scaling, leftover-portion tracking, nutrition per portion.
 - **Pantry family:** 2–5 people, one or two plan, everyone adds to the list and shops. Needs accurate stock, a shared live shopping list, use-before-expiry, a simple UI.
@@ -225,6 +225,10 @@ Core loop: recipe → plan → shopping list → pantry → cook.
 - Multiple shops from v1.0 (cabledrawer 17 Oct): items split per shop, aisle/category order per shop, preferred shop per food
 - Shared live between family members; works offline on the phone
 - Ticking an item moves it into the pantry; user can specify location if needed (otherwise food's default location)
+
+**Things that aren't food (cabledrawer 4 Dec, 0.10.0):** cleaning, toiletries, baby, health and pet items are bought, stocked and put away like food, with their own aisles and a Household page. See section 6, "Decided for 0.10.0".
+
+**Chores (cabledrawer 4 Dec, 0.11.0):** repeating chores and one-off tasks, with turn-taking and a history of who did what. See section 6, "Decided for 0.11.0".
 
 **Expiry from v1.0 (cabledrawer 17 Oct):** expiry dates + use-soon list. **Not before 1.0 (cabledrawer 18 Oct):** expiry notifications and the defrost reminder.
 
@@ -313,7 +317,7 @@ Plans after 1.0 are kept outside the repo.
 - **Same login on two phones:** if one login ticks the same item on two phones while offline, the app still asks "Did you buy 2?", worded "This was ticked on two phones".
 - **Sign-in runs out while offline** (not a sign-out): the waiting changes stay on the phone and are sent once the same login signs back in. If a different login signs in, the sign-out warning comes first.
 - **Ticking into the pantry:** the item goes to the food's usual place, or Cupboard if it has none, with no use-by unless one is chosen.
-- **Items that aren't food** (kitchen roll, soap): every list item is still a food. A non-food item becomes a food with the Staple switch on, so ticking it never adds pantry stock.
+- **Items that aren't food** (kitchen roll, soap, nappies): replaced by "Decided for 0.10.0" (cabledrawer 4 Dec). An item has a **Not food** switch. A not-food item can be counted and stocked like any food, or have Staple on, as kitchen roll did before.
 - **Aisles:** each food has an optional Aisle (under "more" in the editor). Default aisles: Veg & fruit · Meat & fish · Dairy · Bakery · Dry goods · Tins & jars · Spices · Frozen · Drinks · Household · Other (cabledrawer added Meat & fish, Tins & jars and Drinks: Mealwright is for the public). Each shop orders the aisles by dragging (Shops & places, 0.8); until then shops use the default order. Aisle headings on Shopping use these names, not the older ones in the mockups ("Fruit & veg", "Rice & grains"), and the Aisle field arrives in 0.3.
 - **What the phone keeps offline:** in 0.3 the app itself and the shopping lists; recently viewed recipes from 0.4. (Changed by cabledrawer 31 Oct: the Recipes list is no longer kept for offline; see "What works with the server down".)
 - **App updates:** a new version installs quietly the next time the app is opened, never mid-shop, and waiting changes are always sent first. The very first version on a device takes the page that installed it once its files are saved, so that first page also works with no connection; an update never does (proposed, for cabledrawer, 15 Nov). Docs note that offline needs HTTPS, and that iPhone Safari can clear a web page's offline data after 7 days without use (adding it to the Home Screen helps).
@@ -886,6 +890,32 @@ From the whole-0.9 review and the 0.9.5 questions. The mockups are in `docs/mock
 - A page that fails to load is retried, and the toast says "Couldn't open that. Try again." (cabledrawer 15 Nov); beta.2 does this in the four parts that don't yet.
 - An imported recipe whose own work is longer than a wait of 4 hours or more has the wait taken off only once: a hidden mark is set at import (cabledrawer 15 Nov; beta.2, database change).
 
+### Decided for 0.10.0: things that aren't food (cabledrawer 4–5 Dec)
+
+- **Not food (cabledrawer 4 Dec).** Every item has a **Not food** switch in the ingredient editor. A not-food item never appears in recipe ingredient pickers, recipe import matching or nutrition, and never appears in a plan. Everything else works as it does for food: shops, aisles, sizes and packs, Staple, running-low level and "+ List".
+- **Its words (cabledrawer 4 Dec).** Where a screen names a single not-food item, it says "item", not "ingredient" (for example "Edit item"). Shared screens stay as they are.
+- **New items (cabledrawer 5 Dec).** "How do you count it?" for a brand-new item also has a **Not food** tick. It can be changed later in the editor.
+- **Aisles (cabledrawer 5 Dec).** New default aisles are added beside Household: **Cleaning · Toiletries · Baby · Health · Pets**. Household stays for everything else. (Existing households get the five new aisles on upgrade, after Household, and their own aisles are left alone; cabledrawer 5 Dec.)
+- **Where they're edited (cabledrawer 5 Dec).** On the Ingredients screen, which keeps its name. A filter at the top reads **All · Food · Not food**. (All opens first; cabledrawer 5 Dec.)
+- **Stock (cabledrawer 4 Dec).** A counted not-food item has amounts like food. Ticking it on Shopping puts it away in its usual place. Its running-low level offers "+ List". It is used up by hand ("used 1", "3 left"), because no recipe uses it.
+- **Places: Kitchen or Home (cabledrawer 5 Dec).** Each place is marked **Kitchen** or **Home**. Kitchen places show on Pantry and Home places show on the new **Household** page, whatever is kept in them. Fridge, Freezer, Cupboard and Spice rack are Kitchen. A new place (Bathroom, Under the sink) is added with "+ Place" wherever a place is picked. The Kitchen or Home choice is made in Settings, Shops & places. (A place made from a not-food item starts as Home and any other as Kitchen; cabledrawer 5 Dec.)
+- **The Household page (cabledrawer 5 Dec).** It is laid out like Pantry, with a card per Home place, and its rows have the same amounts, running low and "+ List". (Like Pantry, it needs the server; only Today and Shopping work offline; cabledrawer 5 Dec.)
+- **Navigation (cabledrawer 5 Dec).** On the computer, **Household** gets its own sidebar entry after Pantry and Ingredients. On the phone, a new **Home** tab holds a **Chores · Household** switch; it is the sixth bottom tab. (In 0.10.0 the Home tab shows Household only, and the switch and Chores arrive in 0.11.0. The tab sits after Pantry; cabledrawer 5 Dec.)
+- **Starter packs (cabledrawer 5 Dec):** the Household pack's items get Not food on, and stay "Don't count it" (Staple).
+- **Offline (cabledrawer 4 Dec).** No new offline rules. A Shopping tick on a not-food item works offline exactly like food, including putting it away in a Home place.
+
+### Decided for 0.11.0: Chores (cabledrawer 4–5 Dec)
+
+Details and mockups come before 0.11.0 starts.
+
+- **What it is (cabledrawer 4 Dec).** Repeating chores and one-off tasks. Each has an optional person. A chore is ticked when done, and a repeating chore comes back on its next date.
+- **Turn-taking (cabledrawer 4 Dec).** A chore can rotate between people automatically.
+- **History (cabledrawer 4 Dec).** A history of who did what, and when.
+- **Shopping (cabledrawer 4 Dec).** A chore can add items to Shopping (for example "Change the water filter" adds a filter).
+- **Where (cabledrawer 4–5 Dec).** On the computer, its own sidebar entry. On the phone, the Home tab's **Chores · Household** switch, with Chores opening first. **Today** shows a short **Due chores** row.
+- **Offline (cabledrawer 4 Dec).** Chores show offline, but ticking one needs the server. There is no new offline sync.
+- **Not a project manager (cabledrawer 4 Dec).** No projects, sub-tasks or progress tracking.
+
 ### Everything Mealwright stores (combined list, 17 Oct — draft)
 
 Plain-language list of every kind of record, grouped. Every record belongs to the household (household_id), so more than one household per install stays possible later.
@@ -1093,6 +1123,8 @@ Also: the app reports its version number on the local network (in `/api/v1`), so
 **Working pace (cabledrawer 18 Oct):** all of a milestone's questions in one sitting at its start, pull requests side by side when they don't overlap, light review for low-risk pull requests. Not cut: the security audit, the full `./check` before every merge, and the two-device and household tests.
 
 **Working method from 0.8 (cabledrawer 6 Nov; replaces "the lead is on Opus" in "Faster working" (1)):** Sonnet wherever possible, for the lead and every builder; Opus only for the reviews of security, sync, offline, sign-in, import, database and stock work. The lead's sessions only code and debug. Planning, sorting findings, the wording that records cabledrawer's decisions (spec, BUILD-PLAN, `words.md`), hand-test lists and release notes are done with cabledrawer outside the repo; they reach the lead as well-defined briefs, and doc wording is committed unchanged. cabledrawer still only talks to the lead about the code; the rest of "Faster working" holds. **Lead sessions (cabledrawer 6 Nov):** every wave starts in a new lead session; a larger wave is split into several sessions, each planned beforehand with its PRs and brief. An overnight run may build several PRs in one session; they are reviewed and merged in the morning, then that session ends and a new one starts. Two hand-over points a day: a session winds up and is ready to hand over overnight, or at the end of the day. **Docs-only pull requests with agreed wording (cabledrawer 6 Nov)** get no reviewer and no `./check`; the helper checks the diff against the agreed wording before cabledrawer merges.
+
+**0.10.0 and 0.11.0 (cabledrawer 4 Dec).** Two more milestones come before 1.0.0: **0.10.0, things that aren't food**, then **0.11.0, Chores**. Then comes 1.0.0. The mid-January 2027 guess for 1.0 no longer holds, and no new date is set.
 
 **After 1.0.0:** Plans after 1.0 are kept outside the repo.
 

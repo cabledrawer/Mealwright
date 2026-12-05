@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mealwright desktop dark – Household (0.10)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<style>
+html,body{margin:0;overflow-x:hidden;background:#111614}
+a{color:#6FCF9E}a:hover{color:#9FE3BF}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#E9EEEB;font-size:15px;font-weight:600;text-decoration:none}
+.nav a[aria-current="page"]{background:#1F3A2D;color:#8FE0B5;font-weight:700}
+.chip{border:none;background:#252E29;color:#C3CCC6;border-radius:999px;padding:0 13px;min-height:36px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.chip.on{background:#1F3A2D;color:#8FE0B5}
+.place{background:#1B221F;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column}
+.place h2{margin:0 0 4px;font-size:16px;font-weight:800;display:flex;justify-content:space-between}
+.place h2 span{font-size:13px;color:#A3AFA8;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;min-height:44px;border-top:1px solid #26302B}
+.row .n{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .a{font-size:13px;color:#C5CEC8;white-space:nowrap}
+.row .d{font-size:12px;color:#A3AFA8;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #111614; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #E9EEEB; display: flex">
+<aside style="width: 232px; flex: none; background: #161C19; border-right: 1px solid #2A332E; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 20px; font-weight: 800; letter-spacing: -0.02em; padding: 0 8px">Mealwright</div>
+<nav class="nav" aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="Dark-Today.dc.html">Today</a>
+<a href="Dark-Plan.dc.html">Plan</a>
+<a href="Dark-ShopPlan08-Desktop.dc.html"><span style="flex: 1">Shopping</span><span style="font-size: 12px">9</span></a>
+<a href="Dark-Pantry08-Desktop.dc.html"><span style="flex: 1">Pantry</span><span style="font-size: 12px; color: #FF9B76">6</span></a>
+<a href="Dark-IngredientsPack08-Desktop.dc.html">Ingredients</a>
+<a href="Dark-Household10-Desktop.dc.html" aria-current="page"><span style="flex: 1">Household</span><span style="font-size: 12px; color: #F3C766">2</span></a>
+<a href="Dark-Recipe.dc.html">Recipes</a>
+</nav>
+<a href="Dark-Settings08-Desktop.dc.html" style="margin-top: auto; padding: 10px 12px; border-radius: 12px; background: #1B221F; color: #E9EEEB; text-decoration: none; font-size: 14px; font-weight: 700">Sam · Settings</a>
+</aside>
+<main style="flex: 1; min-width: 0; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; color: #A3AFA8">3 places · 11 items · <span style="color: #F3C766; font-weight: 700">2 running low</span></div><h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Household</h1></div>
+<button style="border: none; background: #2E7D5B; color: #FFFFFF; border-radius: 12px; min-height: 44px; padding: 0 16px; font: 700 14px 'Plus Jakarta Sans', sans-serif">+ Add to household</button>
+</div>
+<div role="group" aria-label="Filter" style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip on" aria-pressed="true">All</button>
+<button class="chip" aria-pressed="false">Running low · 2</button>
+<button class="chip" aria-pressed="false">Staples</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start">
+<section class="place" aria-label="Bathroom"><h2>Bathroom <span>4</span></h2>
+<div class="row"><span class="n">Toothpaste</span><span class="a">1 tube</span><span class="d" style="color: #F3C766; font-weight: 700">Running low</span><button style="border: none; background: #252E29; color: #8FE0B5; border-radius: 999px; padding: 0 10px; min-height: 32px; font: 700 12px 'Plus Jakarta Sans', sans-serif" aria-label="Add Toothpaste to the shopping list">+ List</button></div>
+<div class="row"><span class="n">Shampoo</span><span class="a">1 bottle · open</span><span class="d">bought 20 Nov</span><span></span></div>
+<div class="row"><span class="n">Toilet roll</span><span class="a">12 rolls</span><span class="d">bought 1 Dec</span><span></span></div>
+<div class="row"><span class="n">Hand soap</span><span class="a">staple</span><span class="d">restocked 2 Dec</span><span></span></div>
+</section>
+<section class="place" aria-label="Under the sink"><h2>Under the sink <span>4</span></h2>
+<div class="row"><span class="n">Dishwasher tablets</span><span class="a">8 tablets</span><span class="d" style="color: #F3C766; font-weight: 700">Running low</span><button style="border: none; background: #252E29; color: #8FE0B5; border-radius: 999px; padding: 0 10px; min-height: 32px; font: 700 12px 'Plus Jakarta Sans', sans-serif" aria-label="Add Dishwasher tablets to the shopping list">+ List</button></div>
+<div class="row"><span class="n">Washing-up liquid</span><span class="a">½ bottle</span><span class="d">bought 10 Nov</span><span></span></div>
+<div class="row"><span class="n">Bin bags</span><span class="a">20 bags</span><span class="d">bought 25 Nov</span><span></span></div>
+<div class="row"><span class="n">Bleach</span><span class="a">staple</span><span class="d">restocked 14 Nov</span><span></span></div>
+</section>
+<section class="place" aria-label="Nursery"><h2>Nursery <span>3</span></h2>
+<div class="row"><span class="n">Nappies, size 4</span><span class="a">34 nappies</span><span class="d">bought 30 Nov</span><span></span></div>
+<div class="row"><span class="n">Baby wipes</span><span class="a">3 packs</span><span class="d">bought 30 Nov</span><span></span></div>
+<div class="row"><span class="n">Nappy cream</span><span class="a">1 tube</span><span class="d">bought 12 Nov</span><span></span></div>
+</section>
+</div>
+<span style="font-size: 12px; color: #A3AFA8">Laid out like Pantry, with a card per Home place. Household gets its own sidebar entry after Pantry and Ingredients, and the count beside it is the number running low. Like Pantry, it needs the server.</span>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

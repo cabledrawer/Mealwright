@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mealwright dark – New item with the Not food tick (0.10)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<style>
+html,body{margin:0;overflow:hidden;background:#111614}
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+a{color:#6FCF9E}a:hover{color:#9FE3BF}
+.rb{width:42px;height:42px;border-radius:50%;border:none;background:#252E29;color:#E9EEEB;display:grid;place-items:center;flex:none;cursor:pointer;padding:0}
+.chip{border:none;background:#252E29;color:#C3CCC6;border-radius:999px;padding:0 13px;min-height:36px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.chip.on{background:#1F3A2D;color:#8FE0B5}
+.card{background:#1B221F;border-radius:18px;padding:2px 14px}
+.r{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid #26302B}
+.r:last-child{border-bottom:none}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nm b{font-size:15px;font-weight:600}
+.nm span{font-size:12px;color:#A3AFA8}
+.h2{margin:0;font-size:13px;font-weight:700;color:#A3AFA8;text-transform:uppercase;letter-spacing:0.06em}
+.low{font-size:12px;font-weight:700;color:#F3C766}
+.add{border:none;background:#252E29;color:#8FE0B5;border-radius:999px;padding:0 12px;min-height:36px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;flex:none}
+.note{margin:0 4px;font-size:13px;color:#A3AFA8;line-height:1.45}
+.tag{font-size:11px;font-weight:700;color:#C5CEC8;background:#252E29;border-radius:999px;padding:2px 8px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #111614; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #E9EEEB; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 56px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px">
+<button class="rb" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 14px; color: #A3AFA8">New on the shopping list</span>
+</div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Dishwasher tablets</h1>
+<p style="margin: 0; font-size: 15px; color: #C5CEC8">How do you count it?</p>
+<div role="radiogroup" aria-label="How do you count it?" style="display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #1F3A2D; border: 1px solid #6FCF9E"><input type="radio" name="count" checked style="width: 20px; height: 20px; accent-color: #6FCF9E"><span class="nm"><b>One by one</b><span>8 tablets, 2 boxes</span></span></label>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #1B221F; border: 1px solid #26302B"><input type="radio" name="count" style="width: 20px; height: 20px; accent-color: #6FCF9E"><span class="nm"><b>By weight</b><span>grams, kilos</span></span></label>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #1B221F; border: 1px solid #26302B"><input type="radio" name="count" style="width: 20px; height: 20px; accent-color: #6FCF9E"><span class="nm"><b>By volume</b><span>millilitres, litres</span></span></label>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #1B221F; border: 1px solid #26302B"><input type="radio" name="count" style="width: 20px; height: 20px; accent-color: #6FCF9E"><span class="nm"><b>Don't count it</b><span>A staple, like kitchen roll</span></span></label>
+</div>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: #1B221F; border: 1px solid #26302B">
+<input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #6FCF9E">
+<span class="nm"><b>Not food</b><span>Kept out of recipes. It goes on the Household page when it's in a Home place.</span></span>
+</label>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="h2">Aisle</span>
+<div role="group" aria-label="Aisle" style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip on" aria-pressed="true">Cleaning</button>
+<button class="chip" aria-pressed="false">Toiletries</button>
+<button class="chip" aria-pressed="false">Baby</button>
+<button class="chip" aria-pressed="false">Health</button>
+<button class="chip" aria-pressed="false">Pets</button>
+<button class="chip" aria-pressed="false">Household</button>
+</div>
+</div>
+<button style="border: none; background: #2E7D5B; color: #FFFFFF; border-radius: 14px; min-height: 52px; font: 800 16px 'Plus Jakarta Sans', sans-serif; margin-top: 4px">Add to the list</button>
+<p class="note">The Not food tick sits under the counting choices, so it can go with any of them. With it ticked, the aisle choices show the non-food aisles first.</p>
+</div>
+<nav aria-label="Main" style="height: 84px; background: #161C19; border-top: 1px solid #2A332E; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 8px 4px 22px; box-sizing: border-box">
+<a href="Dark-Today08-Phone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #A3AFA8; font-size: 11px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Today</a>
+<a href="Dark-PlanMonth08-Phone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #A3AFA8; font-size: 11px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Plan</a>
+<a href="Dark-ShopNotFood10-Phone.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #6FCF9E; font-size: 11px; font-weight: 700"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>Shop</a>
+<a href="Dark-PantryHead08-Phone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #A3AFA8; font-size: 11px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v4H3z"></path><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"></path><path d="M10 12h4"></path></svg>Pantry</a>
+<a href="Dark-Household10-Phone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #A3AFA8; font-size: 11px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"></path><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"></path><path d="M5 18v2M19 18v2"></path></svg>Home</a>
+<a href="Dark-Recipes-Phone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #A3AFA8; font-size: 11px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"></path><path d="M9 9h6M9 13h4"></path></svg>Recipes</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
