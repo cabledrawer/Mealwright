@@ -190,18 +190,17 @@ def _have(db: Session, household_id: int) -> set[tuple[str, str | None]]:
     return have
 
 
-def _food_names(db: Session, household_id: int) -> set[str]:
-    """Every visible ingredient's name, folded: read once, not once per Mealie food (S-H1)."""
-    return {
-        fold(name)
-        for name in db.scalars(
-            select(Food.name).where(
-                Food.household_id == household_id,
-                Food.removed_at.is_(None),
-                Food.merged_into_id.is_(None),
-            )
-        )
-    }
+def _food_names(db: Session, household_id: int, leave_out_not_food: bool = False) -> set[str]:
+    """Every visible ingredient's name, folded: read once, not once per Mealie food (S-H1).
+    `leave_out_not_food`: the preview's "already match" count names food only."""
+    wanted = [
+        Food.household_id == household_id,
+        Food.removed_at.is_(None),
+        Food.merged_into_id.is_(None),
+    ]
+    if leave_out_not_food:
+        wanted.append(Food.not_food.is_(False))
+    return {fold(name) for name in db.scalars(select(Food.name).where(*wanted))}
 
 
 def _known(names: set[str], food_name: str) -> bool:
@@ -249,7 +248,7 @@ def _preview(kitchen: Kitchen, book: MealieBook) -> dict[str, Any]:
             }
         )
     matching = 0
-    names = _food_names(kitchen.db, kitchen.household_id)
+    names = _food_names(kitchen.db, kitchen.household_id, leave_out_not_food=True)
     # The new ingredients, once each (folded), with the name they will be shown with: only
     # those of the recipes that would come in, as the import adds (round 1, review 1).
     used = _used_foods(book, coming)

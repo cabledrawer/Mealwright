@@ -213,6 +213,22 @@ def test_a_recipe_that_cant_be_read_is_neither_ready_nor_in_drafts(
     assert preview["to_drafts"] == 1
 
 
+def test_the_preview_does_not_count_a_not_food_item_as_a_matching_ingredient(
+    kitchen: TestClient, raw: bytes
+) -> None:
+    for name, not_food in (("Red lentils", False), ("Vegetable stock", True)):
+        made = kitchen.post(f"{API}/foods", json={"name": name, "counted_as": "weight"})
+        assert made.status_code == 201, made.text
+        if not_food:
+            patched = kitchen.patch(
+                f"{API}/foods/{made.json()['food']['id']}", json={"not_food": True}
+            )
+            assert patched.status_code == 200
+    preview = upload(kitchen, raw).json()["preview"]
+    assert preview["foods_matching"] == 1 and preview["foods_new"] == 1
+    assert preview["foods_new_names"] == ["Vegetable stock"]
+
+
 def test_the_preview_counts_a_recipe_left_in_drafts_only_when_new(
     kitchen: TestClient, raw: bytes
 ) -> None:
