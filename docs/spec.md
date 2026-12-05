@@ -902,6 +902,8 @@ From the whole-0.9 review and the 0.9.5 questions. The mockups are in `docs/mock
 - **The Household page (cabledrawer 5 Dec).** It is laid out like Pantry, with a card per Home place, and its rows have the same amounts, running low and "+ List". (Like Pantry, it needs the server; only Today and Shopping work offline; cabledrawer 5 Dec.)
 - **Navigation (cabledrawer 5 Dec).** On the computer, **Household** gets its own sidebar entry after Pantry and Ingredients. On the phone, a new **Home** tab holds a **Chores · Household** switch; it is the sixth bottom tab. (In 0.10.0 the Home tab shows Household only, and the switch and Chores arrive in 0.11.0. The tab sits after Pantry; cabledrawer 5 Dec.)
 - **Starter packs (cabledrawer 5 Dec):** the Household pack's items get Not food on, and stay "Don't count it" (Staple).
+- **Starter packs, corrected (cabledrawer 5 Dec; replaces the line above):** the Household pack holds food staples (salt, sugar, oils, vinegar, tea and the like), so its items stay food: Not food stays off for them, and nothing is flagged on upgrade.
+- **New items offline (cabledrawer 5 Dec):** the sync action `new_food` gains an optional `not_food` field, so the Not food tick on a brand-new item also works offline. An older phone leaves it out, and the item is made as food.
 - **Offline (cabledrawer 4 Dec).** No new offline rules. A Shopping tick on a not-food item works offline exactly like food, including putting it away in a Home place.
 
 ### Decided for 0.11.0: Chores (cabledrawer 4–5 Dec)
