@@ -13,16 +13,19 @@
 
   import Button from '#lib/components/Button.svelte';
 
+  import Segmented from '#lib/components/Segmented.svelte';
+
   import {
     orderPlaces,
     orderShops,
     removePlace,
     removeShop,
     renamePlace,
-    renameShop
+    renameShop,
+    setPlaceArea
   } from '#lib/client/settingsLists.js';
 
-  import type { Place, PlaceKind, Shop } from '#lib/client/types.js';
+  import type { Place, PlaceArea, PlaceKind, Shop } from '#lib/client/types.js';
   import { nothingChanged } from '#lib/downWords.js';
 
   import { kitchen } from '#lib/freshness.svelte.js';
@@ -194,6 +197,23 @@
     }
   }
 
+  const AREAS: { value: PlaceArea; label: string }[] = [
+    { value: 'kitchen', label: 'Kitchen' },
+    { value: 'home', label: 'Home' }
+  ];
+
+  /** Kitchen or Home (0.10.0): which page the place's rows show on. Nothing else changes. */
+  function setArea(place: Place, area: PlaceArea) {
+    if ((place.area ?? 'kitchen') === area) return;
+    const before = places;
+    void save({
+      apply: () => (places = before.map((p) => (p.id === place.id ? { ...p, area } : p))),
+      rollback: () => (places = before),
+      send: () => setPlaceArea(place.id, area),
+      saved: refreshShared
+    });
+  }
+
   /** The last of its kind can't go: Mealwright needs a Fridge and a Freezer. */
   function lastOfKind(place: Place): string | null {
     if (place.kind === 'cupboard') return null;
@@ -307,7 +327,8 @@
 <section class="card" aria-labelledby="places-title">
   <h3 id="places-title">Places at home</h3>
   <p class="detail">
-    Where things are kept. Each kind tells Mealwright how long things last there.
+    Where things are kept. Each kind tells Mealwright how long things last there. Kitchen places
+    show on Pantry. Home places show on Household.
   </p>
   <OrderedRows
     items={places}
@@ -320,6 +341,13 @@
   >
     {#snippet after(place)}
       <span class="kind">{kindLabel(place.kind)}</span>
+      <Segmented
+        label="{place.name} shows on"
+        options={AREAS}
+        value={place.area ?? 'kitchen'}
+        disabled={network.offline}
+        onchange={(area) => setArea(place, area)}
+      />
     {/snippet}
   </OrderedRows>
   {#if moving}

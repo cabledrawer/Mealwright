@@ -3,7 +3,7 @@
 // meal slots by admins only (the server says so with 403 `admins_only`).
 
 import { api } from '#lib/api.js';
-import type { Place, PlaceKind, Shop } from './types';
+import type { Place, PlaceArea, PlaceKind, Shop } from './types';
 import type { MealSlot, PlanWrite } from './plan';
 
 const key = (idempotencyKey: string) => ({ idempotencyKey });
@@ -38,6 +38,10 @@ export const removeShop = (id: number, idempotencyKey: string) =>
 
 export const renamePlace = (id: number, name: string) =>
   api<Place>('PATCH', `/places/${id}`, { name });
+
+/** Mark a place Kitchen (shows on Pantry) or Home (shows on Household). */
+export const setPlaceArea = (id: number, area: PlaceArea) =>
+  api<Place>('PATCH', `/places/${id}`, { area });
 
 export const orderPlaces = (ids: number[]) =>
   api<{ places: Place[] }>('PUT', '/places/order', { ids }).then((r) => r.places);

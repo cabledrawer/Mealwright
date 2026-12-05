@@ -8,8 +8,13 @@ export interface Ref {
 
 export type PlaceKind = 'fridge' | 'freezer' | 'cupboard';
 
+/** Which page a place shows on: Pantry (kitchen) or Household (home). 0.10.0. */
+export type PlaceArea = 'kitchen' | 'home';
+
 export interface Place extends Ref {
   kind: PlaceKind;
+  /** Left out by an older answer: read as kitchen. */
+  area?: PlaceArea;
 }
 
 export type Shop = Ref;
