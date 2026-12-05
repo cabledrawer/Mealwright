@@ -93,7 +93,17 @@ def test_the_columns_and_the_shop_orders_come_and_go(tmp_path: Path) -> None:
     for order in after.values():
         assert order is None or len(order) == len(set(order))
 
+    with engine.begin() as connection:  # a food in a new aisle, one in an old aisle, one in none
+        for number, aisle in ((2, "pets"), (3, "dairy"), (4, None), (5, "cleaning")):
+            connection.exec_driver_sql(
+                "INSERT INTO food (id, household_id, name, counted_as, staple, version, created_at,"
+                " aisle) VALUES (?, 1, ?, 'volume', 0, 0, '2026-10-01', ?)",
+                (number, f"F{number}", aisle),
+            )
     migrate.downgrade(engine, BEFORE)
+    with engine.connect() as connection:
+        aisles = connection.exec_driver_sql("SELECT aisle FROM food ORDER BY id").scalars().all()
+    assert aisles == [None, "household", "dairy", None, "household"]
     assert "not_food" not in _columns(engine, "food") and "area" not in _columns(engine, "place")
     back = _orders(engine)
     # Exactly the five keys come out. (A key that was there already goes too: that is the
@@ -103,7 +113,13 @@ def test_the_columns_and_the_shop_orders_come_and_go(tmp_path: Path) -> None:
     assert back["NoHousehold"] == orders["NoHousehold"] and back["NoOther"] == orders["NoOther"]
     assert back["Plain"] is None and back["Empty"] == []
     with engine.connect() as connection:  # the rows themselves stay
-        assert connection.exec_driver_sql("SELECT name FROM food").scalars().all() == ["Milk"]
+        assert connection.exec_driver_sql("SELECT name FROM food").scalars().all() == [
+            "Milk",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+        ]
     migrate.upgrade(engine, THIS)
     assert "area" in _columns(engine, "place")
 

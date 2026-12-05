@@ -15,8 +15,9 @@ Create Date: 2026-12-05 10:00:00
   default order puts Household's neighbours; proposed, for cabledrawer), or at the end if
   there is no Other either.
 
-Going back drops both columns and takes exactly those five keys out of every shop order. What
-is lost: the Not food marks and the Home places.
+Going back drops both columns, takes exactly those five keys out of every shop order, and moves
+every ingredient whose aisle is one of the five to Household (0.9.5 doesn't know them). What
+is lost: the Not food marks, the Home places, and which of the five aisles an ingredient was in.
 """
 
 import json
@@ -83,6 +84,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    marks = ", ".join(f":k{n}" for n in range(len(NEW_AISLES)))
+    op.get_bind().execute(
+        sa.text(f"UPDATE food SET aisle = 'household' WHERE aisle IN ({marks})"),  # noqa: S608
+        {f"k{n}": key for n, key in enumerate(NEW_AISLES)},
+    )
     _rewrite(lambda order: [key for key in order if key not in NEW_AISLES])
     with op.batch_alter_table(
         "place", schema=None, table_kwargs={"sqlite_autoincrement": True}
