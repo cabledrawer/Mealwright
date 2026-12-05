@@ -147,13 +147,14 @@
         "frontend/src/lib/pantry*", "frontend/src/lib/stocktake*", "frontend/src/lib/foodEditor*", "frontend/src/lib/ingredient*",
         "frontend/src/lib/addToPantry*", "frontend/src/lib/amount*", "frontend/src/lib/canRemove*", "frontend/src/lib/newIngredient*",
         "frontend/src/lib/client/stock.ts", "frontend/src/lib/client/foods.ts", "frontend/src/lib/client/stocktake.ts", "frontend/src/lib/client/stock.test.ts",
-        "frontend/src/lib/placesAndShops*", "frontend/src/lib/freshness*"
+        "frontend/src/lib/placesAndShops*", "frontend/src/lib/freshness*",
+        "frontend/src/routes/(app)/household/**", "frontend/src/lib/household*"
       ],
       "backend": [
         "test_pantry.py", "test_pantry_batch_tubs.py", "test_stock*.py", "test_foods.py", "test_food_back.py", "test_amounts.py", "test_conversions.py",
         "test_ingredient_match.py", "test_big_numbers.py", "test_long_amounts.py", "test_kitchen.py", "test_not_food_data.py"
       ],
-      "browser": ["pantry.spec.ts", "pantry-list.spec.ts", "pantry-use-soon.spec.ts", "ingredients.spec.ts", "ingredients-recipes.spec.ts", "not-food.spec.ts", "places-area.spec.ts", "stocktake.spec.ts", "undo.spec.ts"]
+      "browser": ["pantry.spec.ts", "pantry-list.spec.ts", "pantry-use-soon.spec.ts", "ingredients.spec.ts", "ingredients-recipes.spec.ts", "not-food.spec.ts", "places-area.spec.ts", "household-page.spec.ts", "stocktake.spec.ts", "undo.spec.ts"]
     },
     {
       "name": "Recipes",
@@ -296,7 +297,7 @@
       "paths": [
         "frontend/src/routes/(app)/+*", "frontend/src/routes/(app)/error.test.ts", "frontend/src/routes/(app)/layout.test.ts",
         "frontend/src/routes/+*", "frontend/src/routes/dev/**", "frontend/src/lib/styles/**",
-        "frontend/src/lib/components/Sidebar*", "frontend/src/lib/components/TabBar.svelte", "frontend/src/lib/components/Button.svelte",
+        "frontend/src/lib/components/Sidebar*", "frontend/src/lib/components/TabBar*", "frontend/src/lib/components/Button.svelte",
         "frontend/src/lib/components/Icon.svelte", "frontend/src/lib/components/Logo.svelte", "frontend/src/lib/components/PageHeader.svelte",
         "frontend/src/lib/components/EmptyState.svelte", "frontend/src/lib/components/Switch*", "frontend/src/lib/components/TextField.svelte",
         "frontend/src/lib/components/Toast.svelte", "frontend/src/lib/components/ThemeSwitch.svelte", "frontend/src/lib/components/AskOnce*",

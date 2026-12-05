@@ -192,7 +192,7 @@ test('phones: at 200% text every tab label is whole, on one line, with a gap to 
       };
     }),
   );
-  expect(labels.map((l) => l.text)).toEqual(['Today', 'Plan', 'Shop', 'Pantry', 'Recipes']);
+  expect(labels.map((l) => l.text)).toEqual(['Today', 'Plan', 'Shop', 'Pantry', 'Home', 'Recipes']);
   const width = page.viewportSize()!.width;
   for (const [i, label] of labels.entries()) {
     expect(label.lines, label.text!).toBe(1);

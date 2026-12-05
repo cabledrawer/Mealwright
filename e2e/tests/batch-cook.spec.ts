@@ -86,7 +86,7 @@ test('the entry is where the design puts it: the sidebar on a computer, the Plan
     await expect(tabs.getByRole('button', { name: 'Week' })).toBeVisible();
     await expect(tabs.getByRole('button', { name: 'Month' })).toBeVisible();
     await expect(tabs.getByRole('link', { name: /^Batch cook/ })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(5);
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveCount(6);
   } else {
     const links = page.getByRole('complementary', { name: 'Sidebar' }).getByRole('navigation', { name: 'Main' }).getByRole('link');
     await expect(links.nth(1)).toHaveText('Plan');
