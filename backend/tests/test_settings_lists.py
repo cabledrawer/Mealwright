@@ -360,6 +360,19 @@ def test_an_empty_place_is_removed_and_undo_makes_it_again(kitchen: TestClient) 
     assert back[3] == {"id": spice, "name": "Spice rack", "kind": "cupboard", "area": "kitchen"}
 
 
+def test_a_home_place_comes_back_as_a_home_place_after_undo(kitchen: TestClient) -> None:
+    made = ok(
+        kitchen.post(
+            f"{API}/places", json={"name": "Bathroom", "kind": "cupboard", "area": "home"}
+        ),
+        201,
+    )
+    removed = ok(kitchen.delete(f"{API}/places/{made['id']}"))
+    ok(kitchen.post(f"{API}/changes/{removed['change']['id']}/undo"))
+    back = next(p for p in ok(kitchen.get(f"{API}/places"))["places"] if p["id"] == made["id"])
+    assert back["area"] == "home" and back["name"] == "Bathroom"
+
+
 def test_a_place_with_things_in_it_says_how_many_and_stays(kitchen: TestClient) -> None:
     cupboard = place_id(kitchen, "Cupboard")
     for number in range(3):

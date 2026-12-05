@@ -212,6 +212,7 @@ def remove_place(kitchen: Kitchen, place: Place, move_to: Place | None) -> Chang
             "id": place.id,
             "name": place.name,
             "kind": place.kind,
+            "area": place.area,
             "position": place.position,
             "to": fallback.id,
             "soft_to": soft,
@@ -457,6 +458,7 @@ def restore(kitchen: Kitchen, change: Change, batch: shopping.Batch, tally: Tall
             household_id=kitchen.household_id,
             name=data["name"],
             kind=data["kind"],
+            area=data.get("area", "kitchen"),
             position=data["position"],
         )
     )
