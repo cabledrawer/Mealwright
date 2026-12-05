@@ -7,7 +7,9 @@ start-up does, then checks the file is sound, nothing the person made was lost, 
 runs on it. The test's name carries the tag: a failure says which release broke.
 """
 
+import json
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -16,6 +18,7 @@ from fastapi.testclient import TestClient
 from upgrade_kit import ADMIN, TAGS, copy_of, settings_for, upgrade_copy
 
 from mealwright import migrate
+from mealwright.aisles import with_new_aisles
 from mealwright.main import create_app
 
 # The first release that had each table whose rows must never come out empty (so a database
@@ -37,9 +40,12 @@ MUST_HOLD_ROWS = {
     "batch_session": "v0.8.0",
     "member": "v0.9.0-beta.1",
 }
-# Columns whose old values a migration rewrites on purpose ("table.column"): left out of the
-# "nothing changed" comparison and checked by their own test (`test_not_food_data.py`).
-REWRITTEN = frozenset({"shop.aisle_order"})
+# Columns whose old values a migration rewrites on purpose ("table.column"): the old value is put
+# through the expected rewrite and then compared with what the upgrade made.
+# `test_not_food_data.py` checks the rewrite's rules in detail.
+REWRITTEN: dict[str, Callable[[object], object]] = {
+    "shop.aisle_order": lambda value: _expected_order(value)
+}
 # The migration each saved database starts at (read from that release's own migrations).
 EXPECTED = {
     "v0.1.0": "d60b64f1e4ff",
@@ -94,13 +100,22 @@ RENAMED = {"tub.member_login_id": "member_id", "meal_eater.login_id": "member_id
 GONE_ON_PURPOSE: frozenset[str] = frozenset()
 
 
+def _parsed(value: object) -> object:
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def _expected_order(value: object) -> object:
+    order = _parsed(value)
+    return with_new_aisles(order) if isinstance(order, list) else order
+
+
 def _same_values(
     before: dict[str, tuple[list[str], list[tuple[object, ...]]]], after: Path
 ) -> list[str]:
     """What differs or went missing, for every table and column that was there before.
 
-    Every old value must come through unchanged: no migration so far rewrites old data. One that
-    does (a backfill of an existing column) will fail here and needs its own check for that column.
+    Every old value must come through unchanged, except a column in `REWRITTEN`. A migration that
+    rewrites an existing column will fail here until it is added there with its expected rewrite.
     """
     later = _rows(after)
     problems = []
@@ -115,15 +130,31 @@ def _same_values(
             for name in columns
             if now[name] not in later[table][0] and f"{table}.{name}" not in GONE_ON_PURPOSE
         ]
-        kept = [
-            name
-            for name in columns
-            if now[name] in later[table][0] and f"{table}.{name}" not in REWRITTEN
-        ]
+        kept = [name for name in columns if now[name] in later[table][0]]
+        rewrite = {
+            i: REWRITTEN[f"{table}.{n}"]
+            for i, n in enumerate(columns)
+            if f"{table}.{n}" in REWRITTEN
+        }
         pick_before = [columns.index(name) for name in kept]
         pick_after = [later[table][0].index(now[name]) for name in kept]
-        old = sorted((tuple(row[i] for i in pick_before) for row in rows), key=repr)
-        new = sorted((tuple(row[i] for i in pick_after) for row in later[table][1]), key=repr)
+        old = sorted(
+            (
+                tuple(rewrite[i](row[i]) if i in rewrite else row[i] for i in pick_before)
+                for row in rows
+            ),
+            key=repr,
+        )
+        new = sorted(
+            (
+                tuple(
+                    _parsed(row[j]) if i in rewrite else row[j]
+                    for i, j in zip(pick_before, pick_after, strict=True)
+                )
+                for row in later[table][1]
+            ),
+            key=repr,
+        )
         if old != new:
             problems.append(f"{table} ({len(old)} rows before, {len(new)} after)")
     return problems
