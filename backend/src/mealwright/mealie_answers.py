@@ -388,6 +388,7 @@ def _answer_food(
             or food.household_id != kitchen.household_id
             or food.removed_at is not None
             or food.merged_into_id is not None
+            or food.not_food
         ):
             raise not_found("That ingredient")
         return food, False
@@ -397,6 +398,7 @@ def _answer_food(
             Food.household_id == kitchen.household_id,
             Food.removed_at.is_(None),
             Food.merged_into_id.is_(None),
+            Food.not_food.is_(False),
         )
     ):
         if fold(food.name) == fold(name):
