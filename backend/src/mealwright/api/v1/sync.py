@@ -175,6 +175,7 @@ class FoodRow(BaseModel):
     other_names: list[str]
     counted_as: str
     staple: bool
+    not_food: bool
     aisle: str
     shop_id: int | None
     place_id: int | None
@@ -197,6 +198,7 @@ class PlaceRow(BaseModel):
     id: int
     name: str
     kind: str
+    area: str
     position: int
 
 
@@ -372,6 +374,7 @@ def _food(food: Food, reads: PackReads) -> FoodRow:
         other_names=names,
         counted_as=food.counted_as,
         staple=food.staple,
+        not_food=food.not_food,
         aisle=food.aisle if food.aisle in AISLE_KEYS else DEFAULT_AISLE,
         shop_id=food.shop_id,
         place_id=food.place_id,
@@ -523,7 +526,7 @@ def changes_since(kitchen: Kitchen, since: int, device_id: str | None = None) ->
         )
     ]
     places = [
-        PlaceRow(id=p.id, name=p.name, kind=p.kind, position=p.position)
+        PlaceRow(id=p.id, name=p.name, kind=p.kind, area=p.area, position=p.position)
         for p in db.scalars(
             select(Place).where(Place.household_id == hid).order_by(Place.position, Place.id)
         )

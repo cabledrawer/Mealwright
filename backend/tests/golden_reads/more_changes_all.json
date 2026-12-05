@@ -75,6 +75,7 @@
 "id": 1,
 "merged_into_id": null,
 "name": "Ingredient 000",
+"not_food": false,
 "other_names": [
 "Also called 000"
 ],
@@ -102,6 +103,7 @@
 "id": 2,
 "merged_into_id": null,
 "name": "Ingredient 001",
+"not_food": false,
 "other_names": [
 "Also called 001"
 ],
@@ -129,6 +131,7 @@
 "id": 3,
 "merged_into_id": null,
 "name": "Ingredient 002",
+"not_food": false,
 "other_names": [
 "Also called 002"
 ],
@@ -156,6 +159,7 @@
 "id": 4,
 "merged_into_id": null,
 "name": "Ingredient 003",
+"not_food": false,
 "other_names": [
 "Also called 003"
 ],
@@ -183,6 +187,7 @@
 "id": 5,
 "merged_into_id": null,
 "name": "Ingredient 004",
+"not_food": false,
 "other_names": [
 "Also called 004"
 ],
@@ -210,6 +215,7 @@
 "id": 6,
 "merged_into_id": null,
 "name": "Ingredient 005",
+"not_food": false,
 "other_names": [
 "Also called 005"
 ],
@@ -237,6 +243,7 @@
 "id": 7,
 "merged_into_id": null,
 "name": "Ingredient 006",
+"not_food": false,
 "other_names": [
 "Ingredient 009"
 ],
@@ -255,6 +262,7 @@
 "id": 8,
 "merged_into_id": null,
 "name": "Ingredient 007",
+"not_food": false,
 "other_names": [],
 "place_id": 2,
 "removed": false,
@@ -271,6 +279,7 @@
 "id": 9,
 "merged_into_id": null,
 "name": "Ingredient 008",
+"not_food": false,
 "other_names": [],
 "place_id": 1,
 "removed": false,
@@ -287,6 +296,7 @@
 "id": 11,
 "merged_into_id": null,
 "name": "Staple 000",
+"not_food": false,
 "other_names": [],
 "place_id": null,
 "removed": false,
@@ -303,6 +313,7 @@
 "id": 12,
 "merged_into_id": null,
 "name": "Staple 001",
+"not_food": false,
 "other_names": [],
 "place_id": null,
 "removed": false,
@@ -319,6 +330,7 @@
 "id": 13,
 "merged_into_id": null,
 "name": "Staple 002",
+"not_food": false,
 "other_names": [],
 "place_id": null,
 "removed": false,
@@ -767,24 +779,28 @@
 ],
 "places": [
 {
+"area": "kitchen",
 "id": 1,
 "kind": "fridge",
 "name": "Fridge",
 "position": 0
 },
 {
+"area": "kitchen",
 "id": 2,
 "kind": "freezer",
 "name": "Freezer",
 "position": 1
 },
 {
+"area": "kitchen",
 "id": 3,
 "kind": "cupboard",
 "name": "Cupboard",
 "position": 2
 },
 {
+"area": "kitchen",
 "id": 4,
 "kind": "cupboard",
 "name": "Spice rack",

@@ -76,6 +76,7 @@
 "id": 7,
 "merged_into_id": null,
 "name": "Ingredient 006",
+"not_food": false,
 "other_names": [
 "Ingredient 009"
 ],
@@ -94,6 +95,7 @@
 "id": 10,
 "merged_into_id": 7,
 "name": "Ingredient 009",
+"not_food": false,
 "other_names": [],
 "place_id": 2,
 "removed": false,
@@ -163,24 +165,28 @@
 ],
 "places": [
 {
+"area": "kitchen",
 "id": 1,
 "kind": "fridge",
 "name": "Fridge",
 "position": 0
 },
 {
+"area": "kitchen",
 "id": 2,
 "kind": "freezer",
 "name": "Freezer",
 "position": 1
 },
 {
+"area": "kitchen",
 "id": 3,
 "kind": "cupboard",
 "name": "Cupboard",
 "position": 2
 },
 {
+"area": "kitchen",
 "id": 4,
 "kind": "cupboard",
 "name": "Spice rack",

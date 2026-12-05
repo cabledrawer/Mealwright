@@ -89,6 +89,8 @@ export interface ShopFood {
   other_names: string[];
   counted_as: 'weight' | 'volume' | 'count';
   staple: boolean;
+  /** 0.10.0: switched on for things that are not food (an older server leaves it out). */
+  not_food?: boolean;
   aisle: string;
   shop_id: number | null;
   place_id: number | null;
@@ -113,6 +115,8 @@ export interface PlaceRow {
   id: number;
   name: string;
   kind: string;
+  /** 0.10.0: Kitchen or Home (an older server leaves it out). */
+  area?: 'kitchen' | 'home';
   position: number;
 }
 

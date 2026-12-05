@@ -322,12 +322,12 @@ GET /api/v1/shopping/sync?since=1040
   "questions": [ { "id": 5, "list_id": "…", "item_id": "…", "title": "Did you buy 2?",
                    "text": "You and Wren both ticked toor dal while offline, so 2 packets went into the pantry.",
                    "yes": "Yes, 2", "no": "Just 1", "open": true, "version": 1049 } ],
-  "foods":  [ { "id": 7, "name": "Toor dal", "other_names": ["arhar dal"], "counted_as": "weight", "staple": false,
+  "foods":  [ { "id": 7, "name": "Toor dal", "other_names": ["arhar dal"], "counted_as": "weight", "staple": false, "not_food": false,
                 "aisle": "dry_goods", "shop_id": 1, "place_id": 3, "count_word": null, "count_word_plural": null,
                 "sizes": [ { "id": 12, "name": "packet", "plural": "packets", "amount": 500, "usual": true } ],
                 "removed": false, "merged_into_id": null, "version": 1038 } ],
   "shops":  [ { "id": 1, "name": "Supermarket", "position": 0, "aisle_order": null } ],
-  "places": [ { "id": 1, "name": "Fridge", "kind": "fridge", "position": 0 } ],
+  "places": [ { "id": 1, "name": "Fridge", "kind": "fridge", "area": "kitchen", "position": 0 } ],
   "people": [ { "login_id": 1, "name": "Tess" }, { "login_id": 2, "name": "Wren" } ],
   "aisles": [ { "key": "veg_fruit", "name": "Veg & fruit" } ]
 }
@@ -342,7 +342,7 @@ GET /api/v1/shopping/sync?since=1040
 - `pack` (0.8, F120) is what to buy in whole packs for the line, or null: `{ packs, size_id, buy, need, line, suggestions }`, as in api-endpoints section 6.3b ("1 jar (500 g) · 120 g needed"). The phone's row works the same line out itself from the amount and the ingredient's sizes (`shopping/packLine.ts`), so it stays right offline.
 - `display` is the server's as-sold wording (api-endpoints section 5). Items show only what lists need; the pantry is not in the offline copy. On a list (items and `bought`) a count ingredient with a size reads in that size when the amount is a whole number of them ("2 boxes" for 12 eggs bought by the box of 6), and the pantry's "left" ("12 left") never shows (PR 3, SY-65).
 - `foods` are the ingredients the device needs for the list **and the add box** (search offline by any name): every ingredient that isn't merged away or removed. A household's few hundred names are small.
-- `not_food` and `area` are not in the catch-up feed in 0.10.0; no offline screen needs them (proposed, for cabledrawer).
+- (0.10.0, cabledrawer 5 Dec, "Phones keep both") Each ingredient row carries `not_food` (boolean) and each place row carries `area` (`kitchen` or `home`), in the catch-up and in a full copy, so the phone's offline copy is complete. An older phone ignores fields it doesn't know.
 
 ### 5.6 Sign-in, household and request errors
 

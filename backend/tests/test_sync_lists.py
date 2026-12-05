@@ -669,6 +669,25 @@ def test_sy42_changes_since(kitchen: TestClient) -> None:
     assert changes(kitchen, middle + 1)["reset"] is False
 
 
+def test_catch_up_carries_not_food_and_area(kitchen: TestClient) -> None:
+    """0.10.0 (cabledrawer 5 Dec, "Phones keep both"): a catch-up after switching Not food on an
+    ingredient carries `not_food: true`, and after moving a place to Home carries `area: "home"`."""
+    s = s0(kitchen)
+    before = counter(kitchen)
+    start = changes(kitchen)
+    assert all(row["area"] == "kitchen" for row in start["places"])
+    assert all(row["not_food"] is False for row in start["foods"])
+    food_id = s.foods["Coriander"]
+    ok(kitchen.patch(f"{API}/foods/{food_id}", json={"not_food": True}))
+    place_id = start["places"][0]["id"]
+    ok(kitchen.patch(f"{API}/places/{place_id}", json={"area": "home"}))
+    answer = changes(kitchen, before)
+    assert answer["reset"] is False
+    food = next(row for row in answer["foods"] if row["id"] == food_id)
+    assert food["not_food"] is True
+    assert next(row for row in answer["places"] if row["id"] == place_id)["area"] == "home"
+
+
 def _client_like(client: TestClient) -> TestClient:
     other = TestClient(client.app, base_url="https://testserver")
     other.cookies.update(client.cookies)
