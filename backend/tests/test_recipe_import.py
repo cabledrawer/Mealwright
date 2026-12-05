@@ -1010,6 +1010,25 @@ def test_a_new_ingredient_with_a_name_the_household_has_uses_that_one_not_a_refu
     assert counts(kitchen)[0] == 1
 
 
+def test_a_new_ingredient_named_like_a_not_food_item_saves_the_line_with_that_item(
+    kitchen: TestClient, pantry: dict[str, dict[str, Any]], web: Web
+) -> None:
+    # cabledrawer 5 Dec: matching never suggests a not-food item, but a name picked by hand lands
+    # on it, and the recipe keeps the line.
+    paper = ok(
+        kitchen.post(f"{API}/foods", json={"name": "Baking paper", "counted_as": "count"}), 201
+    )
+    paper_id = paper["food"]["id"]
+    assert kitchen.patch(f"{API}/foods/{paper_id}", json={"not_food": True}).status_code == 200
+    shown = review(kitchen, "Tray\nIngredients\n1 sheet baking paper\nMethod\n1. Line it.\n")
+    before = counts(kitchen)[1]
+    saved = ok(save(kitchen, to_save(shown, {0: {"kind": "new", "name": "Baking paper"}})), 201)
+    assert saved["new_foods"] == []
+    assert counts(kitchen)[1] == before
+    recipe = kitchen.get(f"/api/v1/recipes/{saved['recipe']['id']}").json()
+    assert recipe["lines"][0]["food"]["id"] == paper_id
+
+
 def test_a_name_another_ingredient_already_has_is_not_stolen_when_learning(
     kitchen: TestClient, pantry: dict[str, dict[str, Any]], web: Web
 ) -> None:

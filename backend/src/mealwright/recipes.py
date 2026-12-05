@@ -262,9 +262,6 @@ def _resolve(
         try:
             if line.food_id is not None:
                 food = find_food(kitchen, line.food_id)
-                # A not-food item can't be a recipe ingredient (a line already using one keeps it).
-                if food.not_food and not (old and old.food_id == food.id):
-                    raise Problem(422, "not_food", "That item can’t go in a recipe.")
             if line.recipe_id is not None:
                 used = db.get(Recipe, line.recipe_id)
                 if used is None or used.household_id != kitchen.household_id:

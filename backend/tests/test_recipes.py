@@ -1029,19 +1029,10 @@ def test_a_homemade_ingredient_gets_the_suggested_shop(kitchen: TestClient) -> N
     assert made["shop"]["name"] == "Tesco"
 
 
-def test_a_not_food_item_cannot_be_a_recipe_line_but_an_old_line_keeps_it(
-    kitchen: TestClient,
-) -> None:
-    soap = food(kitchen, "Dish soap")
+def test_a_not_food_item_picked_by_hand_can_be_a_recipe_line(kitchen: TestClient) -> None:
+    """cabledrawer 5 Dec: matching never suggests one, but a person can pick it."""
+    soap = food(kitchen, "Dish soap", not_food=True)
     line = {"kind": "ingredient", "words": "soap", "food_id": soap["id"]}
-    recipe = make(kitchen, "Wash up")
-    saved = save(kitchen, recipe, lines=[line])
+    saved = save(kitchen, make(kitchen, "Wash up"), lines=[line])
     assert saved.status_code == 200, saved.text
-    assert kitchen.patch(f"{API}/foods/{soap['id']}", json={"not_food": True}).status_code == 200
-    # Marked Not food afterwards, the line already using it still saves.
-    again = save(kitchen, saved.json())
-    assert again.status_code == 200, again.text
-    # A new line with it is refused, in plain words.
-    refused = save(kitchen, make(kitchen, "Other"), lines=[line])
-    assert refused.status_code == 422, refused.text
-    assert "That item can’t go in a recipe." in refused.text
+    assert saved.json()["lines"][0]["food"]["id"] == soap["id"]

@@ -438,12 +438,13 @@ def test_a_group_never_suggests_a_not_food_item(waiting: TestClient) -> None:
     assert groups(waiting)["groups"][0]["suggestion"] is None
 
 
-def test_a_not_food_item_is_never_the_answer(waiting: TestClient) -> None:
-    """A new name equal to a not-food item makes its own ingredient; picking one is refused."""
+def test_a_new_name_equal_to_a_not_food_item_uses_that_item(waiting: TestClient) -> None:
+    """cabledrawer 5 Dec: matching never suggests it, but a name typed by hand lands on it."""
     fridge = place_id(waiting, "Fridge")
     soy = make_food(waiting, "Soya sauce")
     assert waiting.patch(f"{API}/foods/{soy}", json={"not_food": True}).status_code == 200
-    assert answer(waiting, "soya sauce", "ingredient", food_id=soy).status_code == 404
     done = answer(waiting, "soya sauce", "new", name="Soya sauce", place_id=fridge)
     assert done.status_code == 200, done.text
-    assert done.json()["food"]["id"] != soy
+    assert done.json()["food"]["id"] == soy
+    with db(waiting) as session:
+        assert len(session.scalars(select(Food).where(Food.name.ilike("soya sauce"))).all()) == 1

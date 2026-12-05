@@ -1385,6 +1385,5 @@ All cabledrawer 12 Nov.
 - **Count line (mockup `Dark-IngredientsFilter10-Phone`):** **152 ingredients · 18 not food**, then the usual "shared by…" words. The tag on a not-food row in All is **Not food**.
 - **Words in use (cabledrawer 5 Dec):** the filter's group is labelled **Show only** (the older chips keep **Show**); a plan refuses a not-food item with **That item can’t go in the plan.**; the count line keeps **· shared by …** after **N not food**.
 - **The toast after the switch (proposed, for cabledrawer):** **<name> is now marked Not food** and **<name> is no longer marked Not food**.
-- **Adding a not-food item to a recipe (proposed, for cabledrawer):** **That item can’t go in a recipe.** A line that already uses the item keeps it.
 - **The desktop side panel for a not-food item (proposed, for cabledrawer):** labelled **Edit item**, as the phone's sheet is.
 - **Not food tick (cabledrawer 5 Dec):** left out of the new-item dialog when the item is made for a recipe line (it is food).
