@@ -301,8 +301,11 @@ class Stocktake:
         now = self.reading(food, place_id)
         return StocktakeRow(
             food=FoodBrief(
-                id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food
-            ),  # type: ignore[arg-type]
+                id=food.id,
+                name=food.name,
+                counted_as=food.counted_as,  # type: ignore[arg-type]
+                not_food=food.not_food,
+            ),
             staple=food.staple,
             restocked_on=on,
             restocked_days_ago=days_ago,

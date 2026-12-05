@@ -373,8 +373,11 @@ class Pantry:
         kind = self.kind(food)
         return GroupOut(
             food=FoodBrief(
-                id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food
-            ),  # type: ignore[arg-type]
+                id=food.id,
+                name=food.name,
+                counted_as=food.counted_as,  # type: ignore[arg-type]
+                not_food=food.not_food,
+            ),
             place=self.place_ref(place_id),
             stock=amount_out(food, sum(lot.amount_milli for lot in lots), self.usual(food.id)),
             lots_count=len(lots),
@@ -575,8 +578,11 @@ def use_soon(kitchen: Here) -> UseSoonOut:
             UseSoonLot(
                 **row.model_dump(),
                 food=FoodBrief(
-                    id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food
-                ),  # type: ignore[arg-type]
+                    id=food.id,
+                    name=food.name,
+                    counted_as=food.counted_as,  # type: ignore[arg-type]
+                    not_food=food.not_food,
+                ),
                 place=view.place_ref(place_id),
                 lots_count=len(soon),
                 lot_ids=[lot.id for lot in soon],
