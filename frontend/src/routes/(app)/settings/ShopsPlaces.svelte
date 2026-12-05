@@ -327,9 +327,9 @@
 <section class="card" aria-labelledby="places-title">
   <h3 id="places-title">Places at home</h3>
   <p class="detail">
-    Where things are kept. Each kind tells Mealwright how long things last there. Kitchen places
-    show on Pantry. Home places show on Household.
+    Where things are kept. Each kind tells Mealwright how long things last there.
   </p>
+  <p class="detail">Kitchen places show on Pantry. Home places show on Household.</p>
   <OrderedRows
     items={places}
     noun="place"
