@@ -15,7 +15,8 @@
 "food": {
 "counted_as": "weight",
 "id": 1,
-"name": "Ingredient 000"
+"name": "Ingredient 000",
+"not_food": false
 },
 "lots": [
 {
@@ -64,7 +65,8 @@
 "food": {
 "counted_as": "weight",
 "id": 4,
-"name": "Ingredient 003"
+"name": "Ingredient 003",
+"not_food": false
 },
 "lots": [
 {
@@ -113,7 +115,8 @@
 "food": {
 "counted_as": "volume",
 "id": 5,
-"name": "Ingredient 004"
+"name": "Ingredient 004",
+"not_food": false
 },
 "lots": [
 {
@@ -182,7 +185,8 @@
 "food": {
 "counted_as": "volume",
 "id": 8,
-"name": "Ingredient 007"
+"name": "Ingredient 007",
+"not_food": false
 },
 "lots": [
 {
@@ -240,7 +244,8 @@
 "food": {
 "counted_as": "volume",
 "id": 2,
-"name": "Ingredient 001"
+"name": "Ingredient 001",
+"not_food": false
 },
 "lots": [
 {
@@ -309,7 +314,8 @@
 "food": {
 "counted_as": "count",
 "id": 6,
-"name": "Ingredient 005"
+"name": "Ingredient 005",
+"not_food": false
 },
 "lots": [
 {
@@ -358,7 +364,8 @@
 "food": {
 "counted_as": "volume",
 "id": 8,
-"name": "Ingredient 007"
+"name": "Ingredient 007",
+"not_food": false
 },
 "lots": [
 {
@@ -416,7 +423,8 @@
 "food": {
 "counted_as": "weight",
 "id": 7,
-"name": "Ingredient 006"
+"name": "Ingredient 006",
+"not_food": false
 },
 "lots": [
 {
@@ -465,7 +473,8 @@
 "food": {
 "counted_as": "volume",
 "id": 2,
-"name": "Ingredient 001"
+"name": "Ingredient 001",
+"not_food": false
 },
 "lots": [
 {
@@ -514,7 +523,8 @@
 "food": {
 "counted_as": "count",
 "id": 3,
-"name": "Ingredient 002"
+"name": "Ingredient 002",
+"not_food": false
 },
 "lots": [
 {
@@ -563,7 +573,8 @@
 "food": {
 "counted_as": "count",
 "id": 6,
-"name": "Ingredient 005"
+"name": "Ingredient 005",
+"not_food": false
 },
 "lots": [
 {
@@ -621,7 +632,8 @@
 "food": {
 "counted_as": "weight",
 "id": 4,
-"name": "Ingredient 003"
+"name": "Ingredient 003",
+"not_food": false
 },
 "lots": [
 {
@@ -670,7 +682,8 @@
 "food": {
 "counted_as": "volume",
 "id": 8,
-"name": "Ingredient 007"
+"name": "Ingredient 007",
+"not_food": false
 },
 "lots": [
 {

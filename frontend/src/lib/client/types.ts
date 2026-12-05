@@ -284,7 +284,7 @@ export interface Lot {
 
 /** One food in one place. */
 export interface Group {
-  food: { id: number; name: string; counted_as: CountedAs };
+  food: { id: number; name: string; counted_as: CountedAs; not_food?: boolean };
   place: Place;
   stock: AmountOut;
   lots_count: number;

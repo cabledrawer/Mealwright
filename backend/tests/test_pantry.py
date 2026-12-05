@@ -868,3 +868,16 @@ def test_pantry_shows_kitchen_places_only_and_counts_only_what_it_shows(
     assert back["counts"]["items"] == 3
     assert back["counts"]["running_low"] == 1
     assert back["counts"]["use_soon"] == 2
+
+
+def test_pantry_group_says_whether_its_item_is_not_food(kitchen: TestClient) -> None:
+    """Each group's food carries `not_food`, so a packet's menu can start "+ Place" as Home
+    without asking again (0.10.0)."""
+    fridge = place(kitchen, "Fridge")
+    soap = food(kitchen, "Soap", not_food=True, counted_as="count", place_id=fridge)
+    add(kitchen, soap["id"], 2, "count")
+    rice = food(kitchen, "Rice", place_id=fridge)
+    add(kitchen, rice["id"], 500, "g")
+    groups = {g["food"]["name"]: g["food"] for p in pantry(kitchen)["places"] for g in p["groups"]}
+    assert groups["Soap"]["not_food"] is True
+    assert groups["Rice"]["not_food"] is False

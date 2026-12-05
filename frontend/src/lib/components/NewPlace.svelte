@@ -33,9 +33,8 @@
     onadded: (place: Place) => void;
     oncancel: () => void;
     /** The box was opened for a not-food item (0.10.0): the new place starts as Home, any other
-     * as Kitchen. A function when it has to be looked up (answered by the server, which "+ Place"
-     * needs anyway). */
-    notFood?: boolean | (() => Promise<boolean>);
+     * as Kitchen. */
+    notFood?: boolean;
   } = $props();
 
   const uid = $props.id();
@@ -62,17 +61,6 @@
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
   }
 
-  /** A lookup that fails counts as food: the place is made as Kitchen (Settings can change it),
-   * and a server that can't be reached says so when the place itself is sent. */
-  async function isNotFood(): Promise<boolean> {
-    if (typeof notFood !== 'function') return notFood;
-    try {
-      return await notFood();
-    } catch {
-      return false;
-    }
-  }
-
   async function add() {
     if (busy) return;
     if (!name.trim()) {
@@ -86,8 +74,7 @@
     busy = true;
     problem = null;
     try {
-      const home = await isNotFood();
-      onadded(await placesAndShops.addPlace(name, kind, home ? 'home' : 'kitchen'));
+      onadded(await placesAndShops.addPlace(name, kind, notFood));
     } catch (error) {
       problem = cantReach(error)
         ? NEEDS_SERVER

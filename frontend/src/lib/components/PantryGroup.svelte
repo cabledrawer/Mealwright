@@ -342,7 +342,7 @@
   <LotMenu
     lot={menuFor}
     {name}
-    foodId={group.food.id}
+    notFood={group.food.not_food}
     {place}
     {places}
     countedAs={group.food.counted_as}

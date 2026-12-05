@@ -64,6 +64,8 @@ class FoodBrief(BaseModel):
     id: int
     name: str
     counted_as: CountedAsName
+    # Not food (0.10.0): a place made from this item's menu starts as Home.
+    not_food: bool = False
 
 
 class PlaceRef(BaseModel):
@@ -370,7 +372,7 @@ class Pantry:
         first = min(dates) if dates else None
         kind = self.kind(food)
         return GroupOut(
-            food=FoodBrief(id=food.id, name=food.name, counted_as=food.counted_as),  # type: ignore[arg-type]
+            food=FoodBrief(id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food),  # type: ignore[arg-type]
             place=self.place_ref(place_id),
             stock=amount_out(food, sum(lot.amount_milli for lot in lots), self.usual(food.id)),
             lots_count=len(lots),
@@ -570,7 +572,7 @@ def use_soon(kitchen: Here) -> UseSoonOut:
         found.append(
             UseSoonLot(
                 **row.model_dump(),
-                food=FoodBrief(id=food.id, name=food.name, counted_as=food.counted_as),  # type: ignore[arg-type]
+                food=FoodBrief(id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food),  # type: ignore[arg-type]
                 place=view.place_ref(place_id),
                 lots_count=len(soon),
                 lot_ids=[lot.id for lot in soon],

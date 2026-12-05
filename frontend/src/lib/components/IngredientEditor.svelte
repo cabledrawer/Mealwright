@@ -88,8 +88,6 @@
   let addingPlace = $state(false);
   /** The ingredient the "+ Place" box was opened for (L3). */
   let addingFor: FoodModel | null = null;
-  /** Whether that ingredient is not food: its new place starts as Home (0.10.0). */
-  let addingNotFood = $state(false);
   let picking = $state<'stand-in' | 'merge' | null>(null);
   let lowProblem = $state<string | null>(null);
   let sizeProblem = $state<string | null>(null);
@@ -211,7 +209,6 @@
     if (valueOf(event) === NEW_PLACE) {
       // "+ Place": the box opens; the list shows the ingredient's place again meanwhile.
       addingFor = model;
-      addingNotFood = food?.not_food ?? false;
       addingPlace = true;
       (event.currentTarget as HTMLSelectElement).value = String(food?.place?.id ?? '');
       return;
@@ -613,7 +610,7 @@
         {#if addingPlace}
           <div class="wide">
             <NewPlace
-              notFood={addingNotFood}
+              notFood={food?.not_food}
               onadded={(place) => {
                 addingPlace = false;
                 setPlaceTo(place.id, addingFor ?? model);

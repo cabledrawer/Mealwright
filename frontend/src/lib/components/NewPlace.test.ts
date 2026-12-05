@@ -59,33 +59,13 @@ describe('"+ Place"', () => {
     if (component) unmount(component);
     component = mount(NewPlace, {
       target: document.body,
-      props: { onadded: (p: Place) => added.push(p), oncancel: () => {}, notFood: async () => true }
+      props: { onadded: (p: Place) => added.push(p), oncancel: () => {}, notFood: true }
     });
     flushSync();
     await page.getByRole('textbox', { name: 'Place’s name' }).fill('Bathroom');
     await page.getByRole('button', { name: 'Add place' }).click();
     await vi.waitFor(() => expect(added).toHaveLength(1));
     expect(requests[0]?.body).toEqual({ name: 'Bathroom', kind: 'cupboard', area: 'home' });
-  });
-
-  it('makes a Kitchen place when the not-food lookup fails (Settings can change it)', async () => {
-    const requests = fakeApi({
-      'POST /places': [201, { id: 9, name: 'Larder', kind: 'cupboard' }]
-    });
-    if (component) unmount(component);
-    component = mount(NewPlace, {
-      target: document.body,
-      props: {
-        onadded: (p: Place) => added.push(p),
-        oncancel: () => {},
-        notFood: () => Promise.reject(new Error('no'))
-      }
-    });
-    flushSync();
-    await page.getByRole('textbox', { name: 'Place’s name' }).fill('Larder');
-    await page.getByRole('button', { name: 'Add place' }).click();
-    await vi.waitFor(() => expect(added).toHaveLength(1));
-    expect(requests[0]?.body).toEqual({ name: 'Larder', kind: 'cupboard' });
   });
 
   it('Enter adds it too', async () => {

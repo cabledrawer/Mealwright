@@ -621,7 +621,8 @@
 "food": {
 "counted_as": "weight",
 "id": 1,
-"name": "Ingredient 000"
+"name": "Ingredient 000",
+"not_food": false
 },
 "frozen_on": null,
 "how_added": "found",
@@ -663,7 +664,8 @@
 "food": {
 "counted_as": "weight",
 "id": 7,
-"name": "Ingredient 006"
+"name": "Ingredient 006",
+"not_food": false
 },
 "frozen_on": null,
 "how_added": "found",
@@ -697,7 +699,8 @@
 "food": {
 "counted_as": "weight",
 "id": 7,
-"name": "Ingredient 006"
+"name": "Ingredient 006",
+"not_food": false
 },
 "frozen_on": null,
 "how_added": "found",

@@ -10,7 +10,6 @@ import type {
   FoodWrite,
   PackSuggestion,
   Place,
-  PlaceArea,
   PlaceKind,
   Shop
 } from './types';
@@ -156,8 +155,8 @@ export const addShop = (name: string) => api<Shop>('POST', '/shops', { name });
 
 /** Adds a place (last in the order). A name the household already has is a 409 `name_taken`
  *  carrying that place, so "+ Place" picks it instead of making a double. */
-export const addPlace = (name: string, kind: PlaceKind, area: PlaceArea = 'kitchen') =>
-  api<Place>('POST', '/places', area === 'home' ? { name, kind, area } : { name, kind });
+export const addPlace = (name: string, kind: PlaceKind, home = false) =>
+  api<Place>('POST', '/places', home ? { name, kind, area: 'home' } : { name, kind });
 
 /** One way to buy a Shopping line's need (GET /shopping/items/{id}/pack-sizes, F183 + F204). */
 export interface PackChoice {
