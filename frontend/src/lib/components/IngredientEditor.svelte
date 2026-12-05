@@ -38,7 +38,7 @@
   }: {
     foodId: number;
     /** Tells the dialog or panel around the editor the food's name ("Edit toor dal"). */
-    onname?: (name: string) => void;
+    onname?: (name: string, notFood: boolean) => void;
     /** "sheet" on phones (with Done), "panel" beside the list on desktop. */
     variant: 'sheet' | 'panel';
     onclose?: () => void;
@@ -73,7 +73,7 @@
   });
 
   $effect(() => {
-    onname?.(food?.name ?? '');
+    onname?.(food?.name ?? '', food?.not_food ?? false);
   });
 
   let renaming = $state(false);
@@ -661,6 +661,29 @@
               { staple: on },
               (f) => (f.staple = on),
               on ? `${food.name} is a staple` : `${food.name} isn’t a staple`
+            )}
+        />
+      </div>
+
+      <div class="switch-row">
+        <span class="switch-text">
+          <span id="{uid}-not-food" class="switch-label">Not food</span>
+          <!-- Proposed, for cabledrawer: the switch's words are the new-item dialog's (spec 0.10.0). -->
+          <span id="{uid}-not-food-hint" class="hint"
+            >Kept out of recipes. It goes on the Household page when it’s in a Home place.</span
+          >
+        </span>
+        <Switch
+          checked={food.not_food}
+          labelledby="{uid}-not-food"
+          describedby="{uid}-not-food-hint"
+          onchange={(on) =>
+            void model.setField(
+              { not_food: on },
+              (f) => (f.not_food = on),
+              on
+                ? `${food.name} is now marked Not food`
+                : `${food.name} is no longer marked Not food`
             )}
         />
       </div>

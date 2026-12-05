@@ -28,6 +28,12 @@ const API_WORDS: Record<string, string[]> = { '/src/lib/client/plan.ts': ['food'
 
 const FOOD = /\bfoods?\b/i;
 
+/**
+ * "Not food" is cabledrawer's own label for things like kitchen roll (spec 0.10.0, 4 Dec): it
+ * is on screen as the switch, the tick and the filter, so it isn't a "food" slip.
+ */
+const NOT_FOOD = /\bnot food\b/i;
+
 /** A straight apostrophe inside a word ("can't", "X's" where X stands for a ${…}). */
 const STRAIGHT = /[A-Za-z]'[A-Za-z]/;
 
@@ -175,7 +181,11 @@ describe('plain words', () => {
     for (const [path, source] of Object.entries(sources)) {
       if (SKIP.some((skip) => skip.test(path))) continue;
       for (const text of visibleStrings(path, source)) {
-        if (FOOD.test(text) && !ALLOWED.has(text) && !API_WORDS[path]?.includes(text))
+        if (
+          FOOD.test(text.replace(NOT_FOOD, '')) &&
+          !ALLOWED.has(text) &&
+          !API_WORDS[path]?.includes(text)
+        )
           problems.push(`${path}: “${text}”`);
       }
     }

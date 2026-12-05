@@ -311,6 +311,31 @@ describe('the ingredient editor, opened from anywhere', () => {
     );
   });
 
+  it('switching Not food saves at once and the sheet is then labelled “Edit item” (0.10.0)', async () => {
+    const dialog = await openToorDal();
+    const notFood = page.getByRole('switch', { name: 'Not food' });
+    await expect.element(notFood).toHaveAttribute('aria-checked', 'false');
+    await expect
+      .element(
+        dialog.getByText(
+          'Kept out of recipes. It goes on the Household page when it’s in a Home place.'
+        )
+      )
+      .toBeVisible();
+    await notFood.click();
+    await expect.element(notFood).toHaveAttribute('aria-checked', 'true');
+    await vi.waitFor(() => expect(requests.some((r) => r.method === 'PATCH')).toBe(true));
+    expect(requests.find((r) => r.method === 'PATCH')!.body).toEqual({ not_food: true });
+    await expect.element(page.getByRole('dialog', { name: 'Edit item' })).toBeVisible();
+  });
+
+  it('a not-food item’s sheet is labelled “Edit item” from the start', async () => {
+    food = toorDal({ not_food: true, name: 'Toothpaste' });
+    ingredientEditor.open(7);
+    flushSync();
+    await expect.element(page.getByRole('dialog', { name: 'Edit item' })).toBeVisible();
+  });
+
   it('a failed save puts the switch back and says so calmly', async () => {
     fakeApi({
       'GET /foods/7': [200, food],

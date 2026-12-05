@@ -109,6 +109,8 @@ export interface FoodRow extends Ref {
   matched_name: string | null;
   counted_as: CountedAs;
   staple: boolean;
+  /** Not food (0.10.0): kitchen roll, soap. Kept out of recipes. Left out of the rows the shopping list's search builds. */
+  not_food?: boolean;
   /** "Packets · 500 g", "Slices", "Staple". */
   counted_as_display: string;
   /** The Pack column (F121): the Usual size, the other sizes, and (with no size at all) the
@@ -151,6 +153,7 @@ export interface Food extends Ref {
   other_names: Ref[];
   counted_as: CountedAs;
   staple: boolean;
+  not_food: boolean;
   count_word: string | null;
   count_word_plural: string | null;
   place: Ref | null;
@@ -193,6 +196,7 @@ export type FoodPatch =
   | { name: string }
   | { counted_as: CountedAs }
   | { staple: boolean }
+  | { not_food: boolean }
   | { count_word: string | null }
   | { place_id: number | null }
   | { shop_id: number | null }

@@ -8,6 +8,7 @@
 
   let dialog: HTMLDialogElement;
   let name = $state('');
+  let notFood = $state(false);
   const foodId = $derived(ingredientEditor.foodId);
 
   $effect(() => {
@@ -28,7 +29,7 @@
 
 <dialog
   bind:this={dialog}
-  aria-label={name ? `Edit ${name}` : 'Edit ingredient'}
+  aria-label={notFood ? 'Edit item' : name ? `Edit ${name}` : 'Edit ingredient'}
   oncancel={() => ingredientEditor.close()}
   onclick={closeOnBackdrop}
 >
@@ -43,7 +44,10 @@
           load={() => import('./IngredientEditor.svelte')}
           {foodId}
           variant="sheet"
-          onname={(n) => (name = n)}
+          onname={(n, nf) => {
+            name = n;
+            notFood = nf;
+          }}
           onclose={() => ingredientEditor.close()}
           onopen={(id) => ingredientEditor.open(id)}
         />
