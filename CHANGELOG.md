@@ -6,7 +6,7 @@ All notable changes to Mealwright are listed here. The format follows [Keep a Ch
 
 ### Security
 
-- **Dev-tool warnings fixed (GHSA-ghv9-86vm-4v8m, 9.2; GHSA-m6qr-m48x-3xhh, 8.3; GHSA-37g9-w4hg-h9qr, 7.5).** `cross-spawn` 7.0.6 → 7.1.0 and `ws` 8.22.0 → 8.23.0. Dev tools only; not in the built app or the image.
+- **Dev-tool warnings fixed (GHSA-ghv9-86vm-4v8m, 9.2; GHSA-m6qr-m48x-3xhh, 8.3; GHSA-w3gc-668g-rf8f, 8.1; GHSA-37g9-w4hg-h9qr, 7.5; GHSA-3924-r96c-gp9w, 3.7).** `cross-spawn` 7.0.6 → 7.1.1, `ws` 8.22.0 → 8.23.0 and `minimatch` 11.0.9 → 11.0.10. Dev tools only; not in the built app or the image.
 - **Image warnings fixed (CVE-2026-107494 and CVE-2026-124709, High; CVE-2026-124851, High).** The image upgrades `openssl`, `libssl3t64` and `openssl-provider-legacy` to 3.5.10-1~deb13u1 and `libzstd1` to 1.5.7+dfsg-1+deb13u1, as it does for zlib.
 - **The picomatch exception is gone (GHSA-fc5q-39xc-vjpf, High 8.7).** GitHub withdrew the warning on 19 Nov and the scanner no longer reports it, so it is removed from `frontend/osv-scanner.toml`.
 - Two timing tests no longer use a fixed time limit that failed on slow machines; they compare the time for one size with four times that size.
