@@ -870,6 +870,49 @@ def test_pantry_shows_kitchen_places_only_and_counts_only_what_it_shows(
     assert back["counts"]["use_soon"] == 2
 
 
+def test_pantry_area_home_is_the_household_page(kitchen: TestClient) -> None:
+    """`area=home` gives the same screen for the Home places: their rows, counts and filters,
+    and the not-food staples; the Kitchen's rows stay on Pantry (0.10.0)."""
+    bathroom = _bathroom(kitchen)
+    soap = food(kitchen, "Soap", not_food=True, counted_as="count", place_id=bathroom)
+    add(kitchen, soap["id"], 3, "count")
+    kitchen.patch(
+        f"{API}/foods/{soap['id']}", json={"running_low_at": {"amount": 5, "unit": "count"}}
+    )
+    paste = food(kitchen, "Toothpaste", not_food=True, counted_as="count", place_id=bathroom)
+    add(kitchen, paste["id"], 4, "count")
+    food(kitchen, "Bleach", not_food=True, staple=True)
+    food(kitchen, "Salt", staple=True)
+    rice = food(kitchen, "Rice")
+    add(kitchen, rice["id"], 500, "g", place_id=place(kitchen, "Cupboard"))
+
+    shown = pantry(kitchen, area="home")
+    assert [p["name"] for p in shown["places"]] == ["Bathroom"]
+    assert [g["food"]["name"] for g in shown["places"][0]["groups"]] == ["Soap", "Toothpaste"]
+    assert shown["places"][0]["items"] == 2
+    assert shown["counts"] == {"items": 2, "tubs": 0, "use_soon": 0, "running_low": 1}
+    assert [s["name"] for s in shown["staples"]] == ["Bleach"]
+    low = pantry(kitchen, area="home", filter="running_low")
+    assert [g["food"]["name"] for g in low["places"][0]["groups"]] == ["Soap"]
+    assert low["counts"]["items"] == 2
+    # Pantry itself is as before, and asking for nothing in particular means the Kitchen.
+    assert [g["food"]["name"] for p in pantry(kitchen)["places"] for g in p["groups"]] == ["Rice"]
+    assert kitchen.get(f"{API}/pantry", params={"area": "attic"}).status_code == 422
+
+
+def test_pantry_area_home_never_shows_another_households_places(kitchen: TestClient) -> None:
+    with kitchen.app.state.sessionmaker() as db:  # type: ignore[attr-defined]
+        db.add(Household(id=2, name="Next door"))
+        db.flush()
+        shed = Place(household_id=2, name="Shed", kind="cupboard", position=0, area="home")
+        db.add_all([shed, Food(id=901, household_id=2, name="Paint", counted_as="count")])
+        db.flush()
+        db.add(StockLot(household_id=2, food_id=901, place_id=shed.id, amount_milli=1_000))
+        db.commit()
+    assert pantry(kitchen, area="home")["places"] == []
+    assert pantry(kitchen, area="home")["counts"]["items"] == 0
+
+
 def test_pantry_group_says_whether_its_item_is_not_food(kitchen: TestClient) -> None:
     """Each group's food carries `not_food`, so a packet's menu can start "+ Place" as Home
     without asking again (0.10.0)."""

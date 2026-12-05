@@ -328,8 +328,11 @@ class Pantry:
 
     def in_kitchen(self, place_id: int) -> bool:
         """Pantry shows Kitchen places only; Home places show on the Household page (0.10.0)."""
+        return self.in_area(place_id, "kitchen")
+
+    def in_area(self, place_id: int, area: str) -> bool:
         place = self.places.get(place_id)
-        return place is not None and place.area == "kitchen"
+        return place is not None and place.area == area
 
     def place_ref(self, place_id: int) -> PlaceRef:
         place = self.places[place_id]
@@ -462,16 +465,19 @@ def pantry(
     kitchen: Here,
     filter: Literal["all", "use_soon", "running_low", "staples"] = "all",
     q: Annotated[str, Query(max_length=100)] = "",
+    area: Literal["kitchen", "home"] = "kitchen",
 ) -> PantryOut:
     """The whole Pantry screen in one call: places (tabs on phone, columns on desktop), each
     food's packets grouped with their dates, and the staples. `q` searches by any name the
     way Ingredients does (other names too). Each place's `items` counts what is shown, under the
-    search and the filter, so it never disagrees with the card's "Nothing in the…" line."""
+    search and the filter, so it never disagrees with the card's "Nothing in the…" line.
+    `area=home` (0.10.0) gives the Household page: the same shape for the Home places, and the
+    not-food staples."""
     view = Pantry(kitchen)
     needle = fold(q.strip())
     names = names_by_food(kitchen) if needle else {}
     by_group: dict[tuple[int, int], list[StockLot]] = defaultdict(list)
-    every_lot = [lot for lot in lots_of(kitchen) if view.in_kitchen(lot.place_id)]
+    every_lot = [lot for lot in lots_of(kitchen) if view.in_area(lot.place_id, area)]
     view.load(lot.food_id for lot in every_lot)
     for lot in every_lot:
         by_group[(lot.food_id, lot.place_id)].append(lot)
@@ -502,16 +508,16 @@ def pantry(
         )
         .order_by(Food.name)
     )
-    staple_foods = list(staples)
+    staple_foods = [f for f in staples if area == "kitchen" or f.not_food]
     dates = restock.restocked(kitchen.db, kitchen.household_id, staple_foods)
-    all_tubs = {pid: rows for pid, rows in tub_rows(view).items() if view.in_kitchen(pid)}
+    all_tubs = {pid: rows for pid, rows in tub_rows(view).items() if view.in_area(pid, area)}
     tubs = (
         {
             pid: rows
             for pid, rows in tub_rows(
                 view, lambda name: search_match(name, [], needle) is not None
             ).items()
-            if view.in_kitchen(pid)
+            if view.in_area(pid, area)
         }
         if needle
         else all_tubs
@@ -539,7 +545,7 @@ def pantry(
                 tubs=tubs.get(place.id, []),
             )
             for place in view.places.values()
-            if place.area == "kitchen"
+            if place.area == area
         ],
         staples=[pantry_staple(kitchen, f, dates.get(f.id)) for f in staple_foods],
     )
