@@ -34,9 +34,17 @@ FROM python:3.14-slim-trixie@sha256:af8a5aa14780025dbfbcfbc81bd8a91ebd87711dd5b0
 # Security fix (cabledrawer 8 Nov): the base image's zlib has CVE-2026-76844 and CVE-2026-85091
 # (both HIGH), fixed in Debian's 1:1.3.dfsg+really1.3.1-1+deb13u1. Install exactly that version and
 # nothing else, then remove apt's lists. Drop this once python:3.14-slim-trixie ships it.
+# Security fix (cabledrawer 5 Dec): openssl, libssl3t64 and openssl-provider-legacy have
+# CVE-2026-107494 and CVE-2026-124709 (both HIGH), fixed in 3.5.10-1~deb13u1; libzstd1 has
+# CVE-2026-124851, fixed in 1.5.7+dfsg-1+deb13u1. Same rule: those exact versions, nothing else.
+# The newest python:3.14-slim-trixie (5 Dec) still has openssl 3.5.9 and libzstd1 1.5.7+dfsg-1.
 RUN apt-get update \
  && apt-get install --yes --no-install-recommends --only-upgrade \
       zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
+      openssl=3.5.10-1~deb13u1 \
+      libssl3t64=3.5.10-1~deb13u1 \
+      openssl-provider-legacy=3.5.10-1~deb13u1 \
+      libzstd1=1.5.7+dfsg-1+deb13u1 \
  && rm -rf /var/lib/apt/lists/*
 # A user with no login and no home folder; everything Mealwright keeps lives in /data.
 # pip isn't needed at run time (uv installed everything above), and it carries its own
