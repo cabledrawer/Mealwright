@@ -1,12 +1,4 @@
-# Scanner exceptions (cabledrawer, 18 Nov and 20 Nov 2026; spec section 8, "Scanner warnings that
-# don't affect Mealwright"). Only this one: picomatch 4.0.7 (no fixed version yet). It stops being
-# ignored on 31 Dec 2026 (moved from 28 Nov by cabledrawer on 20 Nov), so ./check fails on it again
-# from then unless a fixed version is in. (The deepmerge exception of 28 Oct went on 18 Nov: the
-# scanner no longer finds that warning. The two 13 Nov SvelteKit exceptions went with the frontend
-# security PR: @sveltejs/kit 3.1.1 and @sveltejs/adapter-static 4.0.1. The minimatch exception of
-# 31 Oct went on 22 Nov: eslint 10.15.0 and typescript-eslint 8.73.0 bring minimatch 11.0.9.)
-
-[[IgnoredVulns]]
-id = "GHSA-fc5q-39xc-vjpf"
-ignoreUntil = 2026-12-31T00:00:00Z
-reason = "Dev tools only: vite, vitest and svelte-check use picomatch to match Mealwright's own file names while building, testing and type-checking; no outside input reaches it, and it is not in the built app or the image. No fixed version yet."
+# No scanner exceptions are in use (cabledrawer 5 Dec; spec section 8, "Scanner warnings that
+# don't affect Mealwright"). The last one, picomatch GHSA-fc5q-39xc-vjpf, went on 5 Dec: GitHub
+# withdrew the warning on 19 Nov and the scanner no longer reports it. (Earlier ones that went:
+# deepmerge, 18 Nov; the two SvelteKit ones, 13 Nov; minimatch, 22 Nov.)
