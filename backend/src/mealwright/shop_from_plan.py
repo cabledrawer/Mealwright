@@ -360,9 +360,7 @@ def work_out(kitchen: Kitchen) -> Worked:
                 uses_staples |= inner_staples
                 continue
             food = foods.get(line.food_id)
-            # A not-food item never goes from a plan to the list (0.10.0, cabledrawer 4 Dec),
-            # even on a recipe saved before it was marked.
-            if food is None or food.not_food:
+            if food is None:
                 continue
             if food.staple:
                 uses_staples.add(food.id)

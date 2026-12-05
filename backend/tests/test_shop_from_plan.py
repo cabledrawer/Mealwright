@@ -1032,16 +1032,16 @@ def test_got_it_is_a_patch_on_the_staple_with_a_true_or_false(kitchen: TestClien
     assert [s["food"]["name"] for s in back] == ["Patch oil"]
 
 
-def test_a_not_food_item_never_goes_from_the_plan_to_the_list(
+def test_a_recipe_line_with_a_not_food_item_shops_but_the_item_cannot_be_planned_alone(
     kitchen: TestClient, rice: dict[str, Any]
 ) -> None:
-    """0.10.0 (cabledrawer 4 Dec): a recipe saved before the item was marked Not food still
-    shops for the rest, and the item itself can't be planned on its own."""
+    """0.10.0 (cabledrawer 5 Dec): a recipe line with a not-food item goes on the list like any
+    line, but the item itself can't be put in a plan on its own."""
     roll = new_food(kitchen, "Plan kitchen roll")
     sambar = recipe(kitchen, "Sambar", line(rice["id"], 200, "g"), line(roll["id"], 100, "g"))
     assert ok(kitchen.patch(f"{API}/foods/{roll['id']}", json={"not_food": True}))
     plan(kitchen, sambar)
-    assert amounts(kitchen) == {rice["id"]: 200}
+    assert amounts(kitchen) == {rice["id"]: 200, roll["id"]: 100}
 
     slot = dinner(kitchen)
     refused = kitchen.post(
