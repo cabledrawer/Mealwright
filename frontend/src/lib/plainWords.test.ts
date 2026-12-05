@@ -24,7 +24,11 @@ const ALLOWED = new Set<string>([]);
  * The API's own words, each named once in the one file that holds it: a planned plain
  * ingredient's `kind` is `food` (D3, BE18; `FOOD_ITEM`). Code elsewhere uses the name.
  */
-const API_WORDS: Record<string, string[]> = { '/src/lib/client/plan.ts': ['food'] };
+const API_WORDS: Record<string, string[]> = {
+  '/src/lib/client/plan.ts': ['food'],
+  // cabledrawer's filter "All · Food · Not food" (spec 0.10.0, 4 Dec), a chip label.
+  '/src/routes/(app)/recipes/ingredients/+page.svelte': ['Food']
+};
 
 const FOOD = /\bfoods?\b/i;
 

@@ -50,6 +50,12 @@
     { value: 'unused', label: 'Not in any recipe' }
   ];
 
+  const KINDS: { value: 'all' | 'ingredient' | 'not_food'; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'ingredient', label: 'Food' },
+    { value: 'not_food', label: 'Not food' }
+  ];
+
   /** The count on a filter chip that has one ("Not in any recipe · 9"); nothing until it is known. */
   const chipCount = (value: FoodFilter): string =>
     value === 'unused' && list.loaded && !list.problem ? ` · ${list.counts.unused}` : '';
@@ -75,6 +81,7 @@
   $effect(() => {
     void list.query;
     void list.filter;
+    void list.kind;
     void kitchen.version;
     const timer = setTimeout(() => void list.load(), list.loaded ? 200 : 0);
     return () => clearTimeout(timer);
@@ -156,10 +163,10 @@
     return '';
   }
 
-  /** "121 ingredients · shared by recipes, pantry and shopping", once the list has loaded. */
+  /** "152 ingredients · 18 not food · shared by recipes, pantry and shopping", once loaded. */
   const countText = $derived(
     list.loaded && !list.problem
-      ? `${list.counts.all} ${plural(list.counts.all, 'ingredient', 'ingredients')} · ${desktop ? 'shared by your recipes, pantry and shopping list' : 'shared by recipes, pantry and shopping'}`
+      ? `${list.counts.all} ${plural(list.counts.all, 'ingredient', 'ingredients')}${list.counts.not_food ? ` · ${list.counts.not_food} not food` : ''} · ${desktop ? 'shared by your recipes, pantry and shopping list' : 'shared by recipes, pantry and shopping'}`
       : ''
   );
 
@@ -186,8 +193,10 @@
       list.loaded &&
       !list.problem &&
       list.filter === 'all' &&
+      list.kind === 'all' &&
       list.answeredFor?.query === list.query &&
-      list.answeredFor.filter === 'all'
+      list.answeredFor.filter === 'all' &&
+      list.answeredFor.kind === 'all'
       ? newNameFor(list.query, list.foods)
       : null
   );
@@ -303,6 +312,12 @@
           onselect={(value) =>
             (list.filter = value === 'maybe_same' && list.filter === value ? 'all' : value)}
         />
+        <FilterChips
+          label="Show only"
+          options={KINDS}
+          selected={list.kind}
+          onselect={(value) => (list.kind = value)}
+        />
         {#if !network.offline}
           <span class="starter"
             ><Button small outline onclick={() => starterPacks.show()}>Add a starter pack</Button
@@ -330,7 +345,11 @@
                     aria-current={food.id === selectedId ? 'true' : undefined}
                     onclick={() => open(food)}
                   >
-                    <span class="name">{food.name}</span>
+                    <span class="name"
+                      >{food.name}{#if food.not_food && list.kind === 'all'}<span class="tag"
+                          >Not food</span
+                        >{/if}</span
+                    >
                     <span class="note phone">{note(food, true)}</span>
                     {#if desk}<span class="note desk">{desk}</span>{/if}
                   </button>
@@ -671,6 +690,16 @@
     font: var(--weight-medium) var(--text-sm) var(--font-ui);
     text-align: left;
     cursor: pointer;
+  }
+
+  .tag {
+    margin-inline-start: 8px;
+    padding: 1px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
   }
 
   .staple {

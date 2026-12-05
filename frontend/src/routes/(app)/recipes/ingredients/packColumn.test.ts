@@ -81,7 +81,14 @@ describe('the Pack column', () => {
         200,
         {
           total: 4,
-          counts: { all: 4, staples: 0, unused: 0, maybe_same: 0, maybe_same_pairs: 0 },
+          counts: {
+            all: 4,
+            staples: 0,
+            unused: 0,
+            maybe_same: 0,
+            maybe_same_pairs: 0,
+            not_food: 0
+          },
           foods: [ghee, dal, tamarind, basmati],
           next: null
         }

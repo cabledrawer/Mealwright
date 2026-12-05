@@ -50,6 +50,27 @@ describe('the Ingredients page', () => {
       'GET /foods': (request) => {
         const params = new URLSearchParams(request.url.split('?')[1]);
         const q = params.get('q');
+        if (q === 'dish soap') {
+          const soap = rowOf(toorDal({ id: 70, name: 'Dish soap', not_food: true }));
+          const none =
+            params.get('not_food') === 'true' ? [soap] : params.get('not_food') ? [] : [soap];
+          return [
+            200,
+            {
+              total: none.length,
+              counts: {
+                all: 1,
+                staples: 0,
+                unused: 0,
+                maybe_same: 0,
+                maybe_same_pairs: 0,
+                not_food: 1
+              },
+              foods: none,
+              next: null
+            }
+          ];
+        }
         // Every ingredient is in a recipe, so “Not in any recipe” finds none.
         const foods = (params.get('filter') === 'unused' ? [] : [rowOf(sticks), rowOf(dal)]).filter(
           (f) => !q || f.name.toLowerCase().includes(q) || f.other_names.some((n) => n.includes(q))
@@ -58,7 +79,14 @@ describe('the Ingredients page', () => {
           200,
           {
             total: 2,
-            counts: { all: 2, staples: 0, unused: 9, maybe_same: 2, maybe_same_pairs: 1 },
+            counts: {
+              all: 2,
+              staples: 0,
+              unused: 9,
+              maybe_same: 2,
+              maybe_same_pairs: 1,
+              not_food: 1
+            },
             foods,
             next: null
           }
@@ -110,7 +138,7 @@ describe('the Ingredients page', () => {
 
   it('lists every ingredient from the server, with its counts', async () => {
     await expect.element(page.getByRole('button', { name: /^Toor dal/ })).toBeVisible();
-    await expect.element(page.getByText(/^2 ingredients · shared by/)).toBeVisible();
+    await expect.element(page.getByText(/^2 ingredients · 1 not food · shared by/)).toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Maybe the same · 1' })).toBeVisible();
   });
 
@@ -156,6 +184,33 @@ describe('the Ingredients page', () => {
     await vi.waitFor(() =>
       expect(requests.some((r) => r.url === '/foods?filter=unused&limit=50')).toBe(true)
     );
+  });
+
+  it('Food and Not food filter the list and ask the server; the count line says how many are not food', async () => {
+    await expect.element(page.getByText(/^2 ingredients · 1 not food/)).toBeVisible();
+    const group = page.getByRole('group', { name: 'Show only' });
+    await expect
+      .element(group.getByRole('button', { name: 'All' }))
+      .toHaveAttribute('aria-pressed', 'true');
+    await group.getByRole('button', { name: 'Not food', exact: true }).click();
+    await vi.waitFor(() =>
+      expect(requests.some((r) => r.url === '/foods?limit=50&not_food=true')).toBe(true)
+    );
+    await group.getByRole('button', { name: 'Food', exact: true }).click();
+    await vi.waitFor(() =>
+      expect(requests.some((r) => r.url === '/foods?limit=50&not_food=false')).toBe(true)
+    );
+  });
+
+  it('a not-food row says “Not food” in All, and not under the Not food filter', async () => {
+    await page.getByRole('searchbox', { name: 'Search ingredients' }).fill('dish soap');
+    await expect.element(page.getByRole('button', { name: /^Dish soap/ })).toBeVisible();
+    expect(document.querySelector('.row .tag')?.textContent).toBe('Not food');
+    await page
+      .getByRole('group', { name: 'Show only' })
+      .getByRole('button', { name: 'Not food', exact: true })
+      .click();
+    await vi.waitFor(() => expect(document.querySelector('.row .tag')).toBeNull());
   });
 
   it('says so calmly when every ingredient is in a recipe', async () => {
@@ -273,7 +328,14 @@ describe('the Ingredients page', () => {
             200,
             {
               total: 2,
-              counts: { all: 2, staples: 0, unused: 0, maybe_same: 0, maybe_same_pairs: 0 },
+              counts: {
+                all: 2,
+                staples: 0,
+                unused: 0,
+                maybe_same: 0,
+                maybe_same_pairs: 0,
+                not_food: 0
+              },
               foods,
               next: null
             }
