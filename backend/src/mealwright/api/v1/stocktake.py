@@ -300,7 +300,9 @@ class Stocktake:
         counted = unit is not None
         now = self.reading(food, place_id)
         return StocktakeRow(
-            food=FoodBrief(id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food),  # type: ignore[arg-type]
+            food=FoodBrief(
+                id=food.id, name=food.name, counted_as=food.counted_as, not_food=food.not_food
+            ),  # type: ignore[arg-type]
             staple=food.staple,
             restocked_on=on,
             restocked_days_ago=days_ago,
