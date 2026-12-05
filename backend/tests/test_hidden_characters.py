@@ -324,13 +324,31 @@ def test_hidden_characters_are_only_in_the_planes_searched() -> None:
     assert names._hidden_characters() == everywhere
 
 
+def _best_cpu_time(work: Any, runs: int = 3) -> float:
+    """The least CPU time of a few runs: a busy machine only ever makes a run slower."""
+    best = float("inf")
+    for _ in range(runs):
+        start = time.process_time()
+        work()
+        best = min(best, time.process_time() - start)
+    return best
+
+
 @pytest.mark.parametrize("filler", ["1", "\u200b", "\U0001f3f4", _SCOTLAND, "\r\n\t"])
-def test_a_page_sized_text_is_checked_quickly(filler: str) -> None:
-    text = filler * (5_000_000 // len(filler))
+def test_checking_a_page_sized_text_takes_time_in_line_with_its_size(filler: str) -> None:
+    """A page of hostile filler is checked in time that grows in step with its size, never
+    faster-than-linearly. The test compares one size with four times that size, so it does
+    not depend on how fast the machine is (a fixed time limit failed on a slow runner)."""
+
+    def check_all(text: str) -> None:
+        has_hidden(text)
+        has_hidden(text, newlines=True)
+        without_hidden(text)
+        page_reader._strip_hidden(text)
+
     has_hidden("")  # the tables are made on first use
-    start = time.process_time()
-    has_hidden(text)
-    has_hidden(text, newlines=True)
-    without_hidden(text)
-    page_reader._strip_hidden(text)
-    assert time.process_time() - start < 2
+    small = filler * (1_000_000 // len(filler))
+    large = filler * (4_000_000 // len(filler))
+    ratio = _best_cpu_time(lambda: check_all(large)) / _best_cpu_time(lambda: check_all(small))
+    # Linear work gives about 4; work that grew with the square of the size would give 16.
+    assert ratio < 6, f"4x the text took {ratio:.1f}x the time"

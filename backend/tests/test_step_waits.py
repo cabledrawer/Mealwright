@@ -315,7 +315,17 @@ def test_only_the_first_ten_wait_words_of_a_step_are_read() -> None:
     ten = "Rest 1. " * 9  # nine wait words with no length, then the tenth is read
     assert read_wait(ten + "Marinate for 4 hours.") == Wait("marinate", 240, 240, False)
     assert read_wait(ten + "Rest 1. " + "Marinate for 4 hours.") is None  # the eleventh is not
-    started = time.process_time()
-    for _ in range(200):
-        read_wait("Rest 1. " * 5000 + "Marinate for 4 hours.")
-    assert time.process_time() - started < 2.0
+
+    def read_many(sentences: int) -> float:
+        best = float("inf")
+        for _ in range(3):  # the least of a few runs: a busy machine only makes a run slower
+            started = time.process_time()
+            for _ in range(20):
+                read_wait("Rest 1. " * sentences + "Marinate for 4 hours.")
+            best = min(best, time.process_time() - started)
+        return best
+
+    # Four times the sentences must take about four times as long (never the square of it).
+    # Comparing the two sizes does not depend on how fast the machine is.
+    ratio = read_many(20_000) / read_many(5_000)
+    assert ratio < 6, f"4x the sentences took {ratio:.1f}x the time"
