@@ -324,6 +324,11 @@ class Pantry:
             return False
         return kind == "use_by" or use_by < self.today
 
+    def in_kitchen(self, place_id: int) -> bool:
+        """Pantry shows Kitchen places only; Home places show on the Household page (0.10.0)."""
+        place = self.places.get(place_id)
+        return place is not None and place.area == "kitchen"
+
     def place_ref(self, place_id: int) -> PlaceRef:
         place = self.places[place_id]
         return PlaceRef(id=place.id, name=place.name, kind=place.kind)  # type: ignore[arg-type]
@@ -459,7 +464,7 @@ def pantry(
     needle = fold(q.strip())
     names = names_by_food(kitchen) if needle else {}
     by_group: dict[tuple[int, int], list[StockLot]] = defaultdict(list)
-    every_lot = lots_of(kitchen)
+    every_lot = [lot for lot in lots_of(kitchen) if view.in_kitchen(lot.place_id)]
     view.load(lot.food_id for lot in every_lot)
     for lot in every_lot:
         by_group[(lot.food_id, lot.place_id)].append(lot)
@@ -492,9 +497,15 @@ def pantry(
     )
     staple_foods = list(staples)
     dates = restock.restocked(kitchen.db, kitchen.household_id, staple_foods)
-    all_tubs = tub_rows(view)
+    all_tubs = {pid: rows for pid, rows in tub_rows(view).items() if view.in_kitchen(pid)}
     tubs = (
-        tub_rows(view, lambda name: search_match(name, [], needle) is not None)
+        {
+            pid: rows
+            for pid, rows in tub_rows(
+                view, lambda name: search_match(name, [], needle) is not None
+            ).items()
+            if view.in_kitchen(pid)
+        }
         if needle
         else all_tubs
     )
@@ -521,6 +532,7 @@ def pantry(
                 tubs=tubs.get(place.id, []),
             )
             for place in view.places.values()
+            if place.area == "kitchen"
         ],
         staples=[pantry_staple(kitchen, f, dates.get(f.id)) for f in staple_foods],
     )
@@ -536,7 +548,7 @@ def use_soon(kitchen: Here) -> UseSoonOut:
     first; a passed one has no Eat it on…."""
     view = Pantry(kitchen)
     by_group: dict[tuple[int, int], list[StockLot]] = defaultdict(list)
-    every_lot = lots_of(kitchen)
+    every_lot = [lot for lot in lots_of(kitchen) if view.in_kitchen(lot.place_id)]
     view.load(lot.food_id for lot in every_lot)
     for lot in every_lot:
         food = view.food(lot.food_id)
@@ -568,6 +580,7 @@ def use_soon(kitchen: Here) -> UseSoonOut:
     soon_tubs = [
         UseSoonTub(**row.model_dump(), place=view.place_ref(place_id))
         for place_id, rows in tub_rows(view).items()
+        if view.in_kitchen(place_id)
         for row in rows
         if row.use_soon
     ]

@@ -695,7 +695,7 @@ Database change 3 (migration `e7b4d9a1c628`): `batch_session.schedule` (JSON sna
 
 ### 6.4 Stock (the Pantry screen)
 
-**`GET /api/v1/pantry?filter=all&q=thuvaram`** — `filter`: `all` · `use_soon` · `running_low` · `staples`. `q` (from 0.2.1) searches by any name, other names too, with the same matching as `GET /foods?q=`; each place's `items` then counts only what is found, while `counts` stay for the whole pantry. One call gives the whole screen (the phone cards and the desktop columns use the same data).
+**`GET /api/v1/pantry?filter=all&q=thuvaram`** — `filter`: `all` · `use_soon` · `running_low` · `staples`. `q` (from 0.2.1) searches by any name, other names too, with the same matching as `GET /foods?q=`; each place's `items` then counts only what is found, while `counts` stay for the whole pantry. One call gives the whole screen (the phone cards and the desktop columns use the same data). **Kitchen places only (0.10.0, cabledrawer 5 Dec):** a place marked Home (`area`) is left out, with its rows, tubs and counts; they show on the Household page. `GET /pantry/use-soon` leaves them out too, so Today's Use soon row does as well. Where an ingredient is kept decides the page, whatever it is.
 
 ```json
 {

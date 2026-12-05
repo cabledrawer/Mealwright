@@ -819,3 +819,52 @@ def test_pantry_search_never_shows_another_households_foods(
     # Next door's food has no effect on this household's counts or places.
     assert found["counts"] == everything["counts"]
     assert [p["id"] for p in found["places"]] == [p["id"] for p in everything["places"]]
+
+
+# --- Kitchen or Home (0.10.0) -----------------------------------------------------------------
+
+
+def _bathroom(kitchen: TestClient) -> int:
+    made = kitchen.post(
+        f"{API}/places", json={"name": "Bathroom", "kind": "fridge", "area": "home"}
+    )
+    assert made.status_code == 201, made.text
+    found: int = made.json()["id"]
+    return found
+
+
+def test_pantry_shows_kitchen_places_only_and_counts_only_what_it_shows(
+    kitchen: TestClient,
+) -> None:
+    """Pantry's cards, counts, Use soon and Running low leave out Home places, whatever is kept
+    in them; switching a place back brings the rows back with nothing else changed."""
+    day = today(kitchen)
+    bathroom = _bathroom(kitchen)
+    soap = food(kitchen, "Soap", not_food=True, counted_as="count", place_id=bathroom)
+    add(kitchen, soap["id"], 3, "count", use_by=str(day + timedelta(days=1)))
+    kitchen.patch(
+        f"{API}/foods/{soap['id']}", json={"running_low_at": {"amount": 5, "unit": "count"}}
+    )
+    # A food kept in a Home place counts there too: where it is kept decides the page.
+    rice = food(kitchen, "Rice")
+    add(kitchen, rice["id"], 500, "g", place_id=bathroom)
+    dal = food(kitchen, "Spinach", place_id=place(kitchen, "Fridge"))
+    add(kitchen, dal["id"], 100, "g", use_by=str(day + timedelta(days=1)))
+
+    shown = pantry(kitchen)
+    assert [p["name"] for p in shown["places"]] == ["Fridge", "Freezer", "Cupboard", "Spice rack"]
+    assert [g["food"]["name"] for p in shown["places"] for g in p["groups"]] == ["Spinach"]
+    assert shown["counts"] == {"items": 1, "tubs": 0, "use_soon": 1, "running_low": 0}
+    assert [
+        row["food"]["name"] for row in kitchen.get(f"{API}/pantry/use-soon").json()["lots"]
+    ] == ["Spinach"]
+    assert pantry(kitchen, filter="running_low")["counts"]["running_low"] == 0
+
+    switched = kitchen.patch(f"{API}/places/{bathroom}", json={"area": "kitchen"})
+    assert switched.status_code == 200, switched.text
+    back = pantry(kitchen)
+    names = sorted(g["food"]["name"] for p in back["places"] for g in p["groups"])
+    assert names == ["Rice", "Soap", "Spinach"]
+    assert back["counts"]["items"] == 3
+    assert back["counts"]["running_low"] == 1
+    assert back["counts"]["use_soon"] == 2
