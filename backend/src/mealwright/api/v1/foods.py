@@ -531,7 +531,7 @@ def list_foods(
     not_food: bool | None = None,
 ) -> FoodList:
     """Every food, searchable by any of its names. Filters: All · Staples · Maybe the same ·
-    Not in any recipe (`unused`). `not_food` (0.10.0, cabledrawer 4 Dec): `false` leaves out
+    Not in any recipe (`unused`). `not_food` (0.10.0): `false` leaves out
     what is marked Not food (recipe pickers, import matching, the Food chip); `true` lists only
     those (the Not food chip); left out, both. `total` and `next` follow it; `counts` don't."""
     foods = all_foods(kitchen)

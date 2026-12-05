@@ -3,6 +3,7 @@
 "all": 12,
 "maybe_same": 0,
 "maybe_same_pairs": 0,
+"not_food": 0,
 "staples": 3,
 "unused": 3
 },

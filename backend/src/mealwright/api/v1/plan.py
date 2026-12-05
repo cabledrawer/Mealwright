@@ -918,7 +918,7 @@ def add_plan_item(body: PlanItemIn, kitchen: Here, response: Response) -> PlanWr
                 raise Problem(
                     status.HTTP_422_UNPROCESSABLE_CONTENT,
                     "not_food",
-                    "That item isn’t food, so it can’t go in the plan.",
+                    "That item can’t go in the plan.",
                 )
         return plan.add_item(
             kitchen,
