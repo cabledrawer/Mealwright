@@ -180,7 +180,7 @@
     // Beside the list where there is room; otherwise the panel or sheet over the page.
     startedOpen = false;
     if (sideBySide) {
-      panelName = '';
+      if (selectedId !== food.id) panelName = '';
       panelNotFood = food.not_food ?? false;
       selectedId = food.id;
     } else ingredientEditor.open(food.id, food.not_food ?? false);
