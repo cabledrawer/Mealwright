@@ -9,8 +9,12 @@
   import { drafts } from '#lib/drafts.svelte.js';
   import { network } from '#lib/network.svelte.js';
   import { batchCook } from '#lib/batchCook.svelte.js';
+  import { kitchen } from '#lib/freshness.svelte.js';
+  import { householdLow } from '#lib/household.svelte.js';
+  import { live } from '#lib/live.svelte.js';
   import {
     BATCH_COOK,
+    HOUSEHOLD,
     INGREDIENTS,
     PAGES,
     RECIPES_PAGES,
@@ -18,6 +22,7 @@
     isBatchCook,
     isCurrent,
     isCurrentRecipesPage,
+    isHousehold,
     isIngredients
   } from '#lib/nav.js';
   import { initial, session } from '#lib/session.svelte.js';
@@ -51,6 +56,14 @@
   onMount(() => {
     if (!network.offline) void drafts.load();
     void batchCook.load();
+  });
+  // The number beside Household: how many Home items are running low. Asked again after a stock
+  // change here or on another phone, and when the connection comes back.
+  $effect(() => {
+    void kitchen.version;
+    void live.pantry;
+    void network.backAgain;
+    if (!network.offline) void householdLow.refresh();
   });
   $effect(() => {
     const again = network.backAgain;
@@ -136,6 +149,24 @@
         >
           <Icon name={INGREDIENTS.icon} size={collapsed ? 24 : 20} />
           {#if !collapsed}<span class="label">{INGREDIENTS.label}</span>{/if}
+        </a>
+      {/if}
+      <!-- Household (0.10.0): after Ingredients, with how many are running low. -->
+      {#if item.href === '/pantry'}
+        {@const here = isHousehold(page.url.pathname)}
+        <a
+          href={resolve('/(app)/household')}
+          aria-current={here ? 'page' : undefined}
+          aria-label={collapsed ? HOUSEHOLD.label : undefined}
+          title={collapsed ? HOUSEHOLD.label : undefined}
+        >
+          <Icon name={HOUSEHOLD.icon} size={collapsed ? 24 : 20} />
+          {#if !collapsed}
+            <span class="label">{HOUSEHOLD.label}</span>
+            {#if householdLow.count}<span class="low"
+                >{householdLow.count}<span class="visually-hidden"> running low</span></span
+              >{/if}
+          {/if}
         </a>
       {/if}
       {#if tree}
@@ -264,6 +295,13 @@
 
   .label {
     flex: 1;
+  }
+
+  /* The running-low count beside Household, in the Use soon colour. */
+  .low {
+    color: var(--color-use-soon-text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
   }
 
   /* The pink flask: Experimental (cabledrawer 28 Oct). */

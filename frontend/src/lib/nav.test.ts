@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  HOUSEHOLD,
   INGREDIENTS,
   PAGES,
   RECIPES_PAGES,
   isCurrent,
   isCurrentRecipesPage,
+  isHousehold,
   isIngredients
 } from './nav';
 
@@ -76,5 +78,16 @@ describe('Ingredients in the main menu (F251)', () => {
 
   it('leaves the phone’s five tabs as they were', () => {
     expect(PAGES.map((p) => p.label)).not.toContain('Ingredients');
+  });
+});
+
+describe('Household', () => {
+  it('is its own entry, not one of the five pages, and is the phone’s Home tab', () => {
+    expect(PAGES.map((p) => p.label)).not.toContain('Household');
+    expect(HOUSEHOLD).toMatchObject({ href: '/household', label: 'Household', tabLabel: 'Home' });
+    expect(isHousehold('/household')).toBe(true);
+    expect(isHousehold('/household/x')).toBe(true);
+    expect(isHousehold('/householdx')).toBe(false);
+    expect(isHousehold('/pantry')).toBe(false);
   });
 });

@@ -19,10 +19,15 @@ function withAnswers(amount: AmountIn, answers: Answer[]): AmountIn {
 }
 
 /** The pantry. `search` looks at every name an ingredient has (the server does the matching). */
-export function getPantry(filter: PantryFilter = 'all', search = ''): Promise<Pantry> {
+export function getPantry(
+  filter: PantryFilter = 'all',
+  search = '',
+  area: 'kitchen' | 'home' = 'kitchen'
+): Promise<Pantry> {
   const params = new URLSearchParams();
   if (filter !== 'all') params.set('filter', filter);
   if (search.trim()) params.set('q', search.trim());
+  if (area === 'home') params.set('area', 'home');
   const query = params.toString();
   return api<Pantry>('GET', query ? `/pantry?${query}` : '/pantry');
 }

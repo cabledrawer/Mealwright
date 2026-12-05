@@ -98,13 +98,20 @@ export class PantryModel {
 
   #asked = 0;
 
+  /** The Household page (0.10.0) is the same model over the Home places, with no Use soon. */
+  readonly area: 'kitchen' | 'home';
+
+  constructor(area: 'kitchen' | 'home' = 'kitchen') {
+    this.area = area;
+  }
+
   async load(): Promise<void> {
     const asked = ++this.#asked;
     const query = this.query.trim();
     try {
       const [pantry, useSoon, found] = await Promise.all([
-        getPantry(this.filter, this.query),
-        getUseSoon(),
+        getPantry(this.filter, this.query, this.area),
+        this.area === 'home' ? { lots: [], tubs: [] } : getUseSoon(),
         // Which name matched, for "also called …". Without it the results still show.
         // Asked again on every reload, even for the same words: a new live or stock change can
         // bring in an ingredient that matches only by another name, which the last answer lacks.

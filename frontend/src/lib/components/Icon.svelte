@@ -6,6 +6,7 @@
     | 'plan'
     | 'shopping'
     | 'pantry'
+    | 'armchair'
     | 'recipes'
     | 'ingredients'
     | 'auto'
@@ -90,6 +91,11 @@
     <rect x="3" y="4" width="18" height="4" rx="1" />
     <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
     <path d="M10 12h4" />
+  {:else if name === 'armchair'}
+    <!-- Household and the Home tab (mockup Dark-Household10-Phone). -->
+    <path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" />
+    <path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z" />
+    <path d="M5 18v2M19 18v2" />
   {:else if name === 'recipes'}
     <path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z" />
     <path d="M12 6.5V20" />

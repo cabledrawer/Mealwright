@@ -1,8 +1,8 @@
 <script lang="ts">
-  // Bottom tabs on phones: the five pages, always in reach of a thumb.
+  // Bottom tabs on phones: the five pages and Home (0.10.0), always in reach of a thumb.
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { PAGES, appRoute, isBatchCook, isCurrent } from '#lib/nav.js';
+  import { HOUSEHOLD, PAGES, appRoute, isBatchCook, isCurrent, isHousehold } from '#lib/nav.js';
   import { FROM_PANTRY, isPantryIngredients, pantrySide } from '#lib/pantrySide.svelte.js';
   import Icon from './Icon.svelte';
 </script>
@@ -32,6 +32,15 @@
         {@render tab(item)}
       </a>
     {/if}
+    {#if item.href === '/pantry'}
+      <a
+        href={resolve('/(app)/household')}
+        aria-current={isHousehold(page.url.pathname) ? 'page' : undefined}
+      >
+        <Icon name={HOUSEHOLD.icon} />
+        <span>{HOUSEHOLD.tabLabel}</span>
+      </a>
+    {/if}
   {/each}
 </nav>
 
@@ -47,7 +56,7 @@
     z-index: 10;
     display: grid;
     /* Each column is at least as wide as its label, so at 200% text they don't overlap. */
-    grid-template-columns: repeat(5, minmax(min-content, 1fr));
+    grid-template-columns: repeat(6, minmax(min-content, 1fr));
     min-height: var(--tabbar-height);
     padding: var(--space-4) var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
     background: var(--color-chrome);

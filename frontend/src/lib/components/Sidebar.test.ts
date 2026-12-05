@@ -56,7 +56,15 @@ describe('the sidebar’s Drafts entry', () => {
       .filter((link) => !link.closest('[role="group"]'))
       .map((link) => link.textContent?.replace(/\s+/g, ' ').trim())
       .filter((name) => !name?.startsWith('Batch cook'));
-    expect(top).toEqual(['Today', 'Plan', 'Shopping', 'Pantry', 'Ingredients', 'Recipes']);
+    expect(top).toEqual([
+      'Today',
+      'Plan',
+      'Shopping',
+      'Pantry',
+      'Ingredients',
+      'Household',
+      'Recipes'
+    ]);
     await expect
       .element(main.getByRole('link', { name: 'Ingredients', exact: true }))
       .toHaveAttribute('href', '/recipes/ingredients');
@@ -66,6 +74,34 @@ describe('the sidebar’s Drafts entry', () => {
         .getByRole('link', { name: 'Ingredients' })
         .elements()
     ).toHaveLength(0);
+  });
+
+  it('has Household after Ingredients, with how many Home items are running low', async () => {
+    await open({
+      'GET /recipes/drafts': [200, { drafts: [], count: 0 }],
+      'GET /pantry?filter=running_low&area=home': [
+        200,
+        { counts: { items: 11, tubs: 0, use_soon: 0, running_low: 2 }, places: [], staples: [] }
+      ]
+    });
+    const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', {
+      name: /^Household/
+    });
+    await expect.element(link).toHaveAttribute('href', '/household');
+    await vi.waitFor(() =>
+      expect(link.element().textContent?.replace(/\s+/g, ' ')).toMatch(/Household 2 ?running low/)
+    );
+  });
+
+  it('shows no number beside Household when nothing is running low', async () => {
+    await open({
+      'GET /recipes/drafts': [200, { drafts: [], count: 0 }],
+      'GET /pantry?filter=running_low&area=home': [
+        200,
+        { counts: { items: 3, tubs: 0, use_soon: 0, running_low: 0 }, places: [], staples: [] }
+      ]
+    });
+    await expect.element(page.getByRole('link', { name: 'Household', exact: true })).toBeVisible();
   });
 
   it('is under Recipes after Import, with how many drafts there are', async () => {

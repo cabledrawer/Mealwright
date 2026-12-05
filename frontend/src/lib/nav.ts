@@ -1,4 +1,4 @@
-// The five main pages, in the order the mockups show them.
+// The main pages, in the order the mockups show them.
 
 export type IconName = 'today' | 'plan' | 'shopping' | 'pantry' | 'recipes';
 
@@ -44,6 +44,19 @@ export const INGREDIENTS = {
 
 export function isIngredients(pathname: string): boolean {
   return pathname === INGREDIENTS.href || pathname.startsWith(INGREDIENTS.href + '/');
+}
+
+/** Household (0.10.0, cabledrawer 5 Dec): its own sidebar entry after Pantry and Ingredients, and
+ * on the phone the sixth tab, "Home", after Pantry. */
+export const HOUSEHOLD = {
+  href: '/household',
+  label: 'Household',
+  tabLabel: 'Home',
+  icon: 'armchair'
+} as const;
+
+export function isHousehold(pathname: string): boolean {
+  return pathname === HOUSEHOLD.href || pathname.startsWith(HOUSEHOLD.href + '/');
 }
 
 /** The pages under Recipes: a tree in the sidebar, buttons on the phone's Recipes page. */

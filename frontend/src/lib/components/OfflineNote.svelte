@@ -13,6 +13,7 @@
   }: {
     screen:
       | 'Pantry'
+      | 'Household'
       | 'Ingredients'
       | 'Recipes'
       | 'Drafts'

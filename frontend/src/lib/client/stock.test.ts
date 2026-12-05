@@ -11,15 +11,18 @@ describe('stock', () => {
     const requests = fakeApi({
       'GET /pantry': [200, {}],
       'GET /pantry?filter=use_soon': [200, {}],
-      'GET /pantry?q=thuvaram': [200, {}]
+      'GET /pantry?q=thuvaram': [200, {}],
+      'GET /pantry?filter=running_low&area=home': [200, {}]
     });
     await getPantry();
     await getPantry('use_soon');
     await getPantry('all', ' thuvaram ');
+    await getPantry('running_low', '', 'home'); // the Household page (0.10.0)
     expect(requests.map((r) => r.url)).toEqual([
       '/pantry',
       '/pantry?filter=use_soon',
-      '/pantry?q=thuvaram'
+      '/pantry?q=thuvaram',
+      '/pantry?filter=running_low&area=home'
     ]);
   });
 
