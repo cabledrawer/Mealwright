@@ -526,7 +526,8 @@ def freshen(
 
     A draft can wait up to 15 days, and ingredients change meanwhile. An ingredient that was
     renamed shows its new name; one that was merged into another shows that one; one that was
-    removed is no longer offered: a line that was matched to it goes back to "needs you", and a
+    removed is no longer offered, and nor is one now marked Not food (for a match the app made):
+    a line that was matched to it goes back to "needs you", and a
     choice that pointed at it is dropped, so the person picks again. (Save would refuse
     them anyway, line by line.) Only the household's own ingredients are looked at. `known`:
     what the Drafts list has looked up already for its other drafts."""
@@ -540,9 +541,13 @@ def freshen(
     _load_foods(kitchen, ids, known.foods)
     foods = known.foods
     lines = []
-    for line in review.lines:
+    for index, line in enumerate(review.lines):
         if line.food is not None:
             now_food = _current(foods, line.food.id)
+            # A match the app made to an item that is Not food now reads as gone (matching never
+            # suggests one); a line the person picked by hand keeps its pick (their choice).
+            if now_food is not None and now_food.not_food and index not in choices.lines:
+                now_food = None
             if now_food is None:
                 line = line.model_copy(
                     update={

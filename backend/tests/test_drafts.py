@@ -1131,6 +1131,25 @@ def test_an_ingredient_that_was_removed_since_is_no_longer_offered(
         assert "2" in stored.choices["lines"]
 
 
+def test_a_match_to_an_item_now_marked_not_food_needs_you_but_a_hand_pick_stays(
+    kitchen: TestClient, pantry: dict[str, Any], web: Web
+) -> None:
+    shown = review(kitchen, PASTED)
+    onion = pantry["Onions"]
+    dal = pantry["Toor dal"]
+    chosen = {"lines": {"2": {"kind": "ingredient", "food": onion, "learn": True}}}
+    draft = kept(kitchen, shown, choices=chosen)
+    assert shown["lines"][0]["food"]["id"] == dal["id"]
+    for food in (onion, dal):
+        assert (
+            kitchen.patch(f"{API}/foods/{food['id']}", json={"not_food": True}).status_code == 200
+        )
+    got = ok(kitchen.get(f"{API}/recipes/drafts/{draft['id']}"))
+    line = got["review"]["lines"][0]
+    assert (line["label"], line["food"]) == ("needs_you", None)  # the app's own match is gone
+    assert got["choices"]["lines"]["2"]["food"]["id"] == onion["id"]  # the hand pick stays
+
+
 # --- Drafts from one batch learn from each other (F213, F215; cabledrawer 10 Nov) ---------------
 
 
