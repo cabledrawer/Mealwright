@@ -31,7 +31,13 @@ export function listFoods(
 export const getFood = (id: number) => api<Food>('GET', `/foods/${id}`);
 
 export const createFood = (
-  body: { name: string; counted_as?: Food['counted_as']; place_id?: number; staple?: boolean },
+  body: {
+    name: string;
+    counted_as?: Food['counted_as'];
+    place_id?: number;
+    staple?: boolean;
+    not_food?: boolean;
+  },
   idempotencyKey: string
 ) => api<FoodWrite>('POST', '/foods', body, key(idempotencyKey));
 

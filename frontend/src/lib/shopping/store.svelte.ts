@@ -610,6 +610,7 @@ export class ShoppingModel {
           name: chosen.name,
           counted_as: chosen.counted_as,
           staple: chosen.staple,
+          ...(chosen.not_food ? { not_food: true } : {}),
           ...(chosen.sizes.length
             ? {
                 sizes: chosen.sizes.map((z) => ({

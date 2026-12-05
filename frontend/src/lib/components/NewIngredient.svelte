@@ -38,6 +38,7 @@
   let guessed = $state<CountedAs>('weight');
   /** The person has picked one: a guess that arrives later doesn't change it. */
   let touched = false;
+  let notFood = $state(false);
   let sizes = $state<NewSize[]>([]);
   let addingSize = $state(false);
   let sizeProblem = $state<string | null>(null);
@@ -66,6 +67,7 @@
       guess = null;
       guessed = pending.hint ?? 'weight';
       touched = pending.hint !== null;
+      notFood = false;
       sizes = [];
       addingSize = false;
       sizeProblem = null;
@@ -137,6 +139,7 @@
       newIngredient.pick({
         name: typed,
         staple,
+        not_food: notFood,
         counted_as: staple ? guessed : (how as 'weight' | 'volume' | 'count'),
         sizes: staple ? [] : sizes
       });
@@ -145,7 +148,7 @@
     busy = true;
     problem = null;
     try {
-      await newIngredient.make(typed, how, sizes);
+      await newIngredient.make(typed, how, sizes, notFood);
     } catch (error) {
       problem = error instanceof ApiError ? error.detail : couldntAdd('that ingredient');
       busy = false;
@@ -197,6 +200,17 @@
           </button>
         {/each}
       </div>
+
+      <!-- Proposed, for cabledrawer: the tick's words are the mockup's (Dark-NewItem10-Phone). -->
+      <label class="tick">
+        <input type="checkbox" bind:checked={notFood} aria-describedby="{uid}-not-food-hint" />
+        <span class="tick-text">
+          <span class="label">Not food</span>
+          <span class="hint" id="{uid}-not-food-hint"
+            >Kept out of recipes. It goes on the Household page when it’s in a Home place.</span
+          >
+        </span>
+      </label>
 
       {#if how !== 'staple'}
         <section aria-labelledby="{uid}-sizes">
@@ -338,6 +352,38 @@
 
   .options .hint {
     color: inherit;
+  }
+
+  .tick {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: var(--touch-target);
+    padding: var(--space-4) var(--space-7);
+    border: 1px solid var(--color-field-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .tick input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .tick-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .tick .label {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
   }
 
   .guess {

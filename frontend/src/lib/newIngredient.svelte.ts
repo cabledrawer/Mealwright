@@ -30,6 +30,8 @@ export interface Chosen {
   name: string;
   counted_as: CountedAs;
   staple: boolean;
+  /** The Not food tick (0.10.0): kept out of recipes. */
+  not_food: boolean;
   /** Packet sizes to add afterwards, as a separate online step. */
   sizes: NewSize[];
 }
@@ -142,14 +144,19 @@ class NewIngredientFlow {
    * with the server's reason if the ingredient itself can't be made. A name someone already
    * uses gives that ingredient back.
    */
-  async make(name: string, how: HowCounted, sizes: NewSize[]): Promise<void> {
+  async make(name: string, how: HowCounted, sizes: NewSize[], notFood = false): Promise<void> {
     const pending = this.current;
     if (!pending) return;
     const staple = how === 'staple';
     let made: Made;
     try {
       const result = await createFood(
-        { name, staple, ...(staple ? {} : { counted_as: how }) },
+        {
+          name,
+          staple,
+          ...(staple ? {} : { counted_as: how }),
+          ...(notFood ? { not_food: true } : {})
+        },
         newChangeId()
       );
       made = {

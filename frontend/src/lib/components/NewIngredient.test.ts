@@ -55,3 +55,68 @@ describe('"Pantry keeps it by" with the server down', () => {
     expect(await answer).toBeNull();
   });
 });
+
+// 0.10.0 (cabledrawer 5 Dec): the Not food tick under the counting choices.
+describe('the Not food tick', () => {
+  let component: ReturnType<typeof mount> | null = null;
+  let bodies: unknown[];
+
+  beforeEach(() => {
+    bodies = [];
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        bodies.push(JSON.parse(String(init.body)));
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              food: { id: 5, name: 'Toothpaste', counted_as: 'count', staple: false },
+              change: null
+            }),
+            { status: 201, headers: { 'content-type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ counted_as: 'weight', from_table: false }), {
+          headers: { 'content-type': 'application/json' }
+        })
+      );
+    });
+    component = mount(NewIngredient, { target: document.body });
+    flushSync();
+  });
+
+  afterEach(() => {
+    newIngredient.cancel();
+    if (component) unmount(component);
+    vi.unstubAllGlobals();
+  });
+
+  it('starts unticked, says what it does, and hands back not_food when ticked', async () => {
+    const answer = newIngredient.choose('Toothpaste');
+    const tick = page.getByRole('checkbox', { name: /Not food/ });
+    await expect.element(tick).not.toBeChecked();
+    await tick.click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    expect(await answer).toMatchObject({ name: 'Toothpaste', not_food: true });
+  });
+
+  it('an unticked answer says not_food is false', async () => {
+    const answer = newIngredient.choose('Toothpaste');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    expect(await answer).toMatchObject({ not_food: false });
+  });
+
+  it('making it online sends not_food only when ticked', async () => {
+    void newIngredient.ask('Toothpaste');
+    await page.getByRole('checkbox', { name: /Not food/ }).click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await vi.waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ name: 'Toothpaste', not_food: true });
+
+    void newIngredient.ask('Rice');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await vi.waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).not.toHaveProperty('not_food');
+  });
+});

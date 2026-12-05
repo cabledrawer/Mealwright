@@ -30,6 +30,8 @@ export type ActionFields =
         name: string;
         counted_as: 'weight' | 'volume' | 'count';
         staple: boolean;
+        /** The Not food tick (0.10.0); left out when not ticked, so an older server still reads it. */
+        not_food?: boolean;
         sizes?: { name: string; amount: number }[];
       };
       amount?: number | null;

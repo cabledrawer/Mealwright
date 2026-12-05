@@ -1037,6 +1037,35 @@ describe('the Shopping page', () => {
         expect(added.new_food).toEqual({ name: 'salt', counted_as: 'weight', staple: true });
       });
     });
+
+    it('the Not food tick goes inside the queued new_food, and is left out when not ticked (0.10.0)', async () => {
+      await render(390, {
+        'GET /foods?q=dishwasher&limit=8': [200, { foods: [], total: 0, counts: {}, next: null }],
+        'GET /foods/guess?name=dishwasher': [200, { counted_as: 'weight', from_table: false }]
+      });
+      await page.getByRole('textbox', { name: 'Add an item' }).fill('dishwasher');
+      await page.getByRole('button', { name: '+ New ingredient: “dishwasher”' }).click();
+      const tick = page.getByRole('checkbox', { name: /Not food/ });
+      await expect.element(tick).not.toBeChecked();
+      await expect
+        .element(
+          page.getByText(
+            'Kept out of recipes. It goes on the Household page when it’s in a Home place.'
+          )
+        )
+        .toBeVisible();
+      await tick.click();
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
+      await vi.waitFor(() => {
+        const added = server.actions.find((x) => x.kind === 'add')!;
+        expect(added.new_food).toMatchObject({
+          name: 'dishwasher',
+          counted_as: 'weight',
+          staple: false,
+          not_food: true
+        });
+      });
+    });
   });
 
   it('a note for an item that has gone is a faint row in its shop', async () => {
