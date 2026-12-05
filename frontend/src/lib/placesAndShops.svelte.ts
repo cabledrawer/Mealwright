@@ -8,7 +8,7 @@
 
 import { ApiError, codeOf, forgetWhenSessionEnds } from './api';
 import { addPlace, addShop, getPlaces, getShops } from './client/foods';
-import type { Place, PlaceKind, Shop } from './client/types';
+import type { Place, PlaceArea, PlaceKind, Shop } from './client/types';
 
 class PlacesAndShops {
   places = $state<Place[]>([]);
@@ -88,11 +88,11 @@ class PlacesAndShops {
 
   /** "+ Place": adds it last, or finds the one already called that (the server says so with a
    * 409 `name_taken`), so the screen can just pick it. A network failure is thrown. */
-  async addPlace(name: string, kind: PlaceKind): Promise<Place> {
+  async addPlace(name: string, kind: PlaceKind, area: PlaceArea = 'kitchen'): Promise<Place> {
     const generation = this.#generation;
     let place: Place;
     try {
-      place = await addPlace(name.trim(), kind);
+      place = await addPlace(name.trim(), kind, area);
     } catch (error) {
       const found = error instanceof ApiError ? existing<Place>(error, 'place') : null;
       if (!found) throw error;

@@ -138,6 +138,33 @@ describe('the ingredient editor, opened from anywhere', () => {
     await expect.element(dialog.getByLabelText(/^Lives in/)).toHaveDisplayValue('Garage freezer');
   });
 
+  async function placeFrom(notFood: boolean) {
+    food = toorDal({ not_food: notFood });
+    requests = fakeApi({
+      'GET /foods/7': () => [200, food],
+      'GET /places': [200, { places: PLACES }],
+      'GET /shops': [200, { shops: SHOPS }],
+      'POST /places': [201, { id: 9, name: 'Bathroom', kind: 'cupboard' }],
+      'PATCH /foods/7': () => [200, { food, change: changeOf(900, 'Changed') }]
+    });
+    const dialog = await openToorDal();
+    await dialog.getByLabelText(/^Lives in/).selectOptions('+ Place');
+    await page.getByRole('textbox', { name: 'Place’s name' }).fill('Bathroom');
+    await page.getByRole('button', { name: 'Add place' }).click();
+    await vi.waitFor(() =>
+      expect(requests.some((r) => r.method === 'POST' && r.path === '/places')).toBe(true)
+    );
+    return requests.find((r) => r.method === 'POST' && r.path === '/places')?.body;
+  }
+
+  it('“+ Place” for a not-food item starts a Home place (0.10.0)', async () => {
+    expect(await placeFrom(true)).toEqual({ name: 'Bathroom', kind: 'cupboard', area: 'home' });
+  });
+
+  it('“+ Place” for food starts a Kitchen place (0.10.0)', async () => {
+    expect(await placeFrom(false)).toEqual({ name: 'Bathroom', kind: 'cupboard' });
+  });
+
   it('asks “Pantry keeps it by”, with its hint (F119)', async () => {
     const dialog = await openToorDal();
     await expect.element(dialog.getByLabelText(/^Pantry keeps it by/)).toBeVisible();

@@ -7,6 +7,7 @@
   // bottom on phones. A real modal dialog: focus stays inside, Esc closes it, and focus
   // goes back to the packet's row.
   import { tick } from 'svelte';
+  import { getFood } from '#lib/client/foods.js';
   import { blockedWhileDown } from '#lib/serverNeeded.js';
   import type { Lot, Place } from '#lib/client/types.js';
   import { BAD_DATE, isSaneDay, useByWords } from '#lib/dates.js';
@@ -22,6 +23,7 @@
   let {
     lot,
     name,
+    foodId = null,
     place,
     places,
     countedAs,
@@ -33,6 +35,8 @@
     /** The packet, or null when the menu is closed. */
     lot: Lot | null;
     name: string;
+    /** The ingredient or item: "+ Place" starts a Home place when it is not food (0.10.0). */
+    foodId?: number | null;
     place: Place;
     places: Place[];
     countedAs: 'weight' | 'volume' | 'count';
@@ -219,6 +223,7 @@
           <li>
             {#if addingPlace}
               <NewPlace
+                notFood={foodId === null ? false : () => getFood(foodId).then((f) => f.not_food)}
                 onadded={(added) => act(() => model.move(id, name, added))}
                 oncancel={() => {
                   addingPlace = false;

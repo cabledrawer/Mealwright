@@ -364,6 +364,14 @@ export class ShoppingModel {
   }
 
   /** An ingredient's sizes, asking the server if the copy doesn't have them yet. */
+  /** Is this a not-food item (0.10.0)? "+ Place" from it starts a Home place. The copy doesn't
+   * carry it, so the server is asked (a new place needs the server anyway). */
+  async notFoodOf(foodId: number): Promise<boolean> {
+    const known = this.food(foodId)?.not_food;
+    if (known !== undefined) return known;
+    return (await getFood(foodId)).not_food;
+  }
+
   async sizesOf(foodId: number): Promise<NonNullable<ShopFood['sizes']>> {
     const known = this.food(foodId);
     if (known?.sizes) return known.sizes;

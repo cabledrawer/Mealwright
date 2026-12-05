@@ -505,6 +505,7 @@
     {#if addingPlace}
       <div class="new-place">
         <NewPlace
+          notFood={() => model.notFoodOf(lines[0]!.item.food_id)}
           onadded={(added) => {
             addingPlace = false;
             void model.putAwayAll(

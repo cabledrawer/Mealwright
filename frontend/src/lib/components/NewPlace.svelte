@@ -13,7 +13,8 @@
   // picked. The same box in every picker: Add to pantry, the ingredient's "Lives in", a
   // recipe import line's "Usually kept in", Put away and a Shopping tick, and a packet's
   // "Move to". Not a <form>, so it can sit inside one. Renaming, reordering and deleting
-  // places stay in Settings (0.8).
+  // places stay in Settings (0.8). Opened for a not-food item the new place starts as Home, else
+  // as Kitchen; Settings, Shops & places changes it (0.10.0).
   //
   // A new place is not queued: it needs the server (the safest; proposed, for cabledrawer).
   import { ApiError, cantReach } from '#lib/api.js';
@@ -24,7 +25,18 @@
   import Button from '#lib/components/Button.svelte';
   import ButtonRow from '#lib/components/ButtonRow.svelte';
 
-  let { onadded, oncancel }: { onadded: (place: Place) => void; oncancel: () => void } = $props();
+  let {
+    onadded,
+    oncancel,
+    notFood = false
+  }: {
+    onadded: (place: Place) => void;
+    oncancel: () => void;
+    /** The box was opened for a not-food item (0.10.0): the new place starts as Home, any other
+     * as Kitchen. A function when it has to be looked up (answered by the server, which "+ Place"
+     * needs anyway). */
+    notFood?: boolean | (() => Promise<boolean>);
+  } = $props();
 
   const uid = $props.id();
   const KINDS: { kind: PlaceKind; label: string }[] = [
@@ -50,6 +62,17 @@
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
   }
 
+  /** A lookup that fails counts as food: the place is made as Kitchen (Settings can change it),
+   * and a server that can't be reached says so when the place itself is sent. */
+  async function isNotFood(): Promise<boolean> {
+    if (typeof notFood !== 'function') return notFood;
+    try {
+      return await notFood();
+    } catch {
+      return false;
+    }
+  }
+
   async function add() {
     if (busy) return;
     if (!name.trim()) {
@@ -63,7 +86,8 @@
     busy = true;
     problem = null;
     try {
-      onadded(await placesAndShops.addPlace(name, kind));
+      const home = await isNotFood();
+      onadded(await placesAndShops.addPlace(name, kind, home ? 'home' : 'kitchen'));
     } catch (error) {
       problem = cantReach(error)
         ? NEEDS_SERVER

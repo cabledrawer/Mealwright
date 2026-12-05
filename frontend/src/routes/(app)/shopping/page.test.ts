@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import NewIngredient from '#lib/components/NewIngredient.svelte';
 import Toast from '#lib/components/Toast.svelte';
 import { ME, fakeShopping, sampleCopy, tick } from '#lib/testing/fakeShopping.js';
+import { toorDal } from '#lib/testing/fakeApi.js';
 import { dropPhone, freshPhone } from '#lib/testing/phone.js';
 import { loadDeviceId } from '#lib/offline/device.js';
 import { addToQueue, readQueue, saveCopy } from '#lib/offline/store.js';
@@ -520,6 +521,64 @@ describe('the Shopping page', () => {
     await shoppingSync.refresh(true);
     await expect.element(name).toBeVisible();
     await expect.element(name).toHaveValue('Gar');
+  });
+
+  it('desktop: “+ Place” for a not-food item makes a Home place; for food, a Kitchen one (0.10.0)', async () => {
+    // Onions stand in for the not-food item here (the lookup is by ingredient, whatever it is).
+    Object.assign(row('i-yoghurt')!, { amount: 500, display: '500 g' });
+    await render(1000, {
+      'GET /foods/1': [200, toorDal({ id: 1, name: 'Onions', not_food: true })],
+      'GET /foods/3': [200, toorDal({ id: 3, name: 'Yoghurt', not_food: false })],
+      'POST /places': (request) => [
+        201,
+        {
+          id: 9,
+          name: 'Bathroom',
+          kind: 'cupboard',
+          area: (request.body as { area?: string }).area ?? 'kitchen'
+        }
+      ]
+    });
+    const posted = () => server.requests.filter((r) => r.method === 'POST' && r.path === '/places');
+    await page.getByRole('checkbox', { name: 'Tick Onions' }).click();
+    await page.getByRole('combobox', { name: 'Where' }).selectOptions('+ Place');
+    await page.getByRole('textbox', { name: 'Place’s name' }).fill('Bathroom');
+    await page.getByRole('button', { name: 'Add place' }).click();
+    await vi.waitFor(() => expect(posted()).toHaveLength(1));
+    expect(posted()[0]!.body).toEqual({ name: 'Bathroom', kind: 'cupboard', area: 'home' });
+    await vi.waitFor(() =>
+      expect(server.actions.at(-1)).toMatchObject({
+        kind: 'put_away',
+        item_id: 'i-onions',
+        place_id: 9
+      })
+    );
+    await page.getByRole('checkbox', { name: 'Tick Yoghurt' }).click();
+    await page.getByRole('combobox', { name: 'Where' }).selectOptions('+ Place');
+    await page.getByRole('textbox', { name: 'Place’s name' }).fill('Garage');
+    await page.getByRole('button', { name: 'Add place' }).click();
+    await vi.waitFor(() => expect(posted()).toHaveLength(2));
+    expect(posted()[1]!.body).toEqual({ name: 'Garage', kind: 'cupboard' });
+  });
+
+  it('phone: “+ Place” under Change for a not-food item makes a Home place (0.10.0)', async () => {
+    await render(390, {
+      'GET /foods/1': [200, toorDal({ id: 1, name: 'Onions', not_food: true })],
+      'POST /places': [201, { id: 9, name: 'Bathroom', kind: 'cupboard', area: 'home' }]
+    });
+    await page.getByRole('checkbox', { name: 'Tick Onions' }).click();
+    await page.getByRole('button', { name: 'Change' }).click();
+    await page.getByRole('button', { name: '+ Place' }).click();
+    await page.getByRole('textbox', { name: 'Place’s name' }).fill('Bathroom');
+    await page.getByRole('button', { name: 'Add place' }).click();
+    await vi.waitFor(() =>
+      expect(
+        server.requests.find((r) => r.method === 'POST' && r.path === '/places')?.body
+      ).toEqual({ name: 'Bathroom', kind: 'cupboard', area: 'home' })
+    );
+    await vi.waitFor(() =>
+      expect(server.actions.at(-1)).toMatchObject({ kind: 'put_away', place_id: 9 })
+    );
   });
 
   it('desktop: a place added after another row was ticked goes to the row it was opened for (L3)', async () => {

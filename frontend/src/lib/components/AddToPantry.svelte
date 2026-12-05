@@ -313,6 +313,7 @@
             </select>
             {#if addingPlace}
               <NewPlace
+                notFood={food?.not_food ?? false}
                 onadded={(place) => {
                   placeId = place.id;
                   addingPlace = false;

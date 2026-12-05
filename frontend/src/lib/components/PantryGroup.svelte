@@ -342,6 +342,7 @@
   <LotMenu
     lot={menuFor}
     {name}
+    foodId={group.food.id}
     {place}
     {places}
     countedAs={group.food.counted_as}

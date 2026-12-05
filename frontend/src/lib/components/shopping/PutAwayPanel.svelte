@@ -65,6 +65,7 @@
     </div>
     {#if addingPlace && placeId !== null}
       <NewPlace
+        notFood={() => (addingFor ? model.notFoodOf(addingFor.food_id) : Promise.resolve(false))}
         onadded={(added) => {
           addingPlace = false;
           // Still ticked: put it there. Undone or removed meanwhile: the place is made, no more.
