@@ -40,6 +40,7 @@
   const list = new IngredientsList();
   let selectedId = $state<number | null>(null);
   let panelName = $state('');
+  let panelNotFood = $state(false);
 
   // "Edit staples" on Pantry opens this page with ?filter=staples.
   if (page.url.searchParams.get('filter') === 'staples') list.filter = 'staples';
@@ -437,12 +438,18 @@
     {#if sideBySide}
       <div class="side">
         {#if selectedId !== null}
-          <aside class="panel" aria-label={panelName ? `Edit ${panelName}` : 'Edit'}>
+          <aside
+            class="panel"
+            aria-label={panelNotFood ? 'Edit item' : panelName ? `Edit ${panelName}` : 'Edit'}
+          >
             {#key selectedId}
               <IngredientEditor
                 foodId={selectedId}
                 variant="panel"
-                onname={(n) => (panelName = n)}
+                onname={(n, notFood) => {
+                  panelName = n;
+                  panelNotFood = notFood;
+                }}
                 onclose={() => (selectedId = null)}
                 onopen={(id) => {
                   startedOpen = false;

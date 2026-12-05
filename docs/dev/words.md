@@ -1377,3 +1377,13 @@ All cabledrawer 12 Nov.
 - **Gone:** the long page with all the sections, its "Settings sections" list, the row **API tokens** with a count under Sign-in, and the old links' own anchors (an older link such as `/settings#about` or `/settings?section=sign-in` still goes to the item the section became).
 - **A reset link made for you, on Your sign-in (proposed, for cabledrawer; fix round 1):** a member isn't shown the Household pages, so the note and button that were only on their own Person page are also on **Your sign-in**, for anyone (admin or member) with an unused link made for them: **Someone made a reset link for your password, and it hasn’t been used yet. If you didn’t ask for one, cancel it.** with **Cancel the link** (toast **Reset link cancelled**). The Person page keeps it too.
 - **Links a member can't use (proposed, for cabledrawer; fix round 1):** where a sentence sent everyone to a Household page, a member now gets the words with no link. Recipe photos not downloaded (import start): **Recipe photos: not downloaded. An admin can switch them on in Settings › Outside connections.** On the import review: **Photo downloads are off in Settings › Outside connections; an admin can switch them on. You can add your own photo later.** Who's this?: **Asked again after 30 minutes without use.** (an admin also reads **Turn this off in Settings › People.**).
+
+## 85. Not food in use (0.10.0 PR 4; cabledrawer's words from spec section 6, "Decided for 0.10.0"; lines marked proposed are proposed, for cabledrawer)
+
+- **The switch and the tick (cabledrawer 4 Dec):** **Not food**, with the hint **Kept out of recipes. It goes on the Household page when it’s in a Home place.** A not-food item's sheet is labelled **Edit item**; food keeps **Edit ingredient**.
+- **The filter (cabledrawer 4 Dec):** **All · Food · Not food**, All first. **Food** is the one place the word "food" is on screen alone, as that chip's label.
+- **Count line (mockup `Dark-IngredientsFilter10-Phone`):** **152 ingredients · 18 not food**, then the usual "shared by…" words. The tag on a not-food row in All is **Not food**.
+- **The filter's group name for screen readers (proposed, for cabledrawer):** **Show only** (the older chips keep **Show**).
+- **The toast after the switch (proposed, for cabledrawer):** **<name> is now marked Not food** and **<name> is no longer marked Not food**.
+- **Adding a not-food item to the plan (proposed, for cabledrawer):** **That item isn’t food, so it can’t go in the plan.**
+- **The desktop side panel for a not-food item (proposed, for cabledrawer):** labelled **Edit item**, as the phone's sheet is.
