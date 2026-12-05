@@ -132,7 +132,7 @@ export type FoodFilter = 'all' | 'staples' | 'maybe_same' | 'unused';
 
 export interface FoodList {
   total: number;
-  counts: Record<FoodFilter, number> & { maybe_same_pairs: number };
+  counts: Record<FoodFilter, number> & { maybe_same_pairs: number; not_food: number };
   foods: FoodRow[];
   next: string | null;
 }

@@ -74,7 +74,7 @@
         foods = [];
         return;
       }
-      listFoods({ q: typed, limit: 8 })
+      listFoods({ q: typed, limit: 8, notFood: false })
         .then((list) => {
           if (mine === asked) {
             foods = list.foods;

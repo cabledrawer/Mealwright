@@ -1258,7 +1258,7 @@ async function exactIngredient(name: string): Promise<FoodRow | null> {
   try {
     const key = fold(name);
     const [{ foods }, { recipes }] = await Promise.all([
-      listFoods({ q: name, limit: 8 }),
+      listFoods({ q: name, limit: 8, notFood: false }),
       listRecipes({ q: name, limit: 100 })
     ]);
     if (recipes.some((recipe) => fold(recipe.name) === key)) return null;

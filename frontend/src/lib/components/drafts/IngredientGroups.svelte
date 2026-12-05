@@ -393,6 +393,7 @@
           <FoodPicker
             label={words.WHICH_ONE}
             placeholder="Type a name"
+            foodOnly
             onpick={(picked) => {
               food = picked;
               picking = false;

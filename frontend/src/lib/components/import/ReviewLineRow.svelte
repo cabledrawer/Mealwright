@@ -261,7 +261,7 @@
   /** Change's Edit the name read: the corrected name is matched again (F214). */
   async function changeName(typed: string): Promise<boolean> {
     const done = await flow.renameLine(index, typed, (q) =>
-      listFoods({ q, limit: 8 }).then((list) => list.foods)
+      listFoods({ q, limit: 8, notFood: false }).then((list) => list.foods)
     );
     if (done === 'empty') return false;
     changing = false;

@@ -40,6 +40,14 @@ describe('foods', () => {
     expect(calls[0]!.url).toBe('/api/v1/foods');
   });
 
+  it('asks for food only, or Not food only (0.10.0)', async () => {
+    const calls = fakeServer([200, { foods: [] }]);
+    await listFoods({ q: 'roll', notFood: false });
+    await listFoods({ notFood: true });
+    expect(calls[0]!.url).toBe('/api/v1/foods?q=roll&not_food=false');
+    expect(calls[1]!.url).toBe('/api/v1/foods?not_food=true');
+  });
+
   it('saves one field, with the change ID', async () => {
     const calls = fakeServer([200, {}]);
     await patchFood(7, { staple: true }, 'key-1');

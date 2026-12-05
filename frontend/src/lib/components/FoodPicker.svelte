@@ -11,7 +11,8 @@
     onpick,
     oncancel,
     oncreate,
-    placeholder = 'Type a name'
+    placeholder = 'Type a name',
+    foodOnly = false
   }: {
     /** What the box is for, read out by screen readers: "Can use instead of toor dal". */
     label: string;
@@ -21,6 +22,8 @@
     /** Offer "New ingredient: …" when nothing has exactly that name. */
     oncreate?: (name: string) => void;
     placeholder?: string;
+    /** Leave out what is marked Not food (a recipe's pickers; 0.10.0). */
+    foodOnly?: boolean;
   } = $props();
 
   const uid = $props.id();
@@ -42,7 +45,7 @@
       return;
     }
     const timer = setTimeout(() => {
-      listFoods({ q, limit: 8 })
+      listFoods({ q, limit: 8, ...(foodOnly ? { notFood: false } : {}) })
         .then((list) => {
           if (mine === asked) found = list.foods;
         })

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RecipeBrief } from '#lib/client/recipes.js';
 import { fakeApi } from '#lib/testing/fakeApi.js';
 import type { FoodRow } from '#lib/client/types.js';
-import { arrange, fold, pickRecipes, recipeSearch } from './search';
+import { arrange, fold, lineSearch, pickRecipes, recipeSearch } from './search';
 
 const brief = (id: number, name: string): RecipeBrief => ({
   id,
@@ -31,6 +31,21 @@ describe('pickRecipes', () => {
 
   it('finds nothing for nothing', () => {
     expect(pickRecipes(ALL, '  ')).toEqual([]);
+  });
+});
+
+describe('lineSearch', () => {
+  it('asks for ingredients only: what is marked Not food never goes in a recipe (0.10.0)', async () => {
+    const requests = fakeApi({
+      'GET /foods?q=roll&limit=8&not_food=false': [200, { foods: [], total: 0 }],
+      'GET /recipes?q=roll&limit=100': [200, { total: 0, recipes: [], next: null }]
+    });
+    await lineSearch()('roll');
+    expect(requests.map((r) => r.url).sort()).toEqual([
+      '/foods?q=roll&limit=8&not_food=false',
+      '/recipes?q=roll&limit=100'
+    ]);
+    vi.unstubAllGlobals();
   });
 });
 

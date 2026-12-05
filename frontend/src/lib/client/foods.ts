@@ -17,13 +17,22 @@ import type {
 const key = (idempotencyKey: string) => ({ idempotencyKey });
 
 export function listFoods(
-  options: { q?: string; filter?: FoodFilter; after?: string | null; limit?: number } = {}
+  options: {
+    q?: string;
+    filter?: FoodFilter;
+    after?: string | null;
+    limit?: number;
+    /** 0.10.0: false leaves out what is marked Not food (recipe pickers, import matching), true
+     * lists only those; left out, both. */
+    notFood?: boolean;
+  } = {}
 ): Promise<FoodList> {
   const params = new URLSearchParams();
   if (options.q?.trim()) params.set('q', options.q.trim());
   if (options.filter && options.filter !== 'all') params.set('filter', options.filter);
   if (options.after) params.set('after', options.after);
   if (options.limit) params.set('limit', String(options.limit));
+  if (options.notFood !== undefined) params.set('not_food', String(options.notFood));
   const query = params.toString();
   return api<FoodList>('GET', `/foods${query ? `?${query}` : ''}`);
 }

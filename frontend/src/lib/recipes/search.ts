@@ -40,7 +40,7 @@ export function lineSearch(): (q: string) => Promise<{ foods: FoodRow[]; recipes
   const findRecipes = recipeSearch();
   return async (q) => {
     const [foods, recipes] = await Promise.all([
-      listFoods({ q, limit: 8 }).then((list) => list.foods),
+      listFoods({ q, limit: 8, notFood: false }).then((list) => list.foods),
       findRecipes(q).catch(() => [])
     ]);
     return { foods, recipes };
