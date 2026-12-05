@@ -15,6 +15,11 @@ AISLES: tuple[tuple[str, str], ...] = (
     ("frozen", "Frozen"),
     ("drinks", "Drinks"),
     ("household", "Household"),
+    ("cleaning", "Cleaning"),
+    ("toiletries", "Toiletries"),
+    ("baby", "Baby"),
+    ("health", "Health"),
+    ("pets", "Pets"),
     ("other", "Other"),
 )
 AISLE_KEYS: tuple[str, ...] = tuple(key for key, _ in AISLES)

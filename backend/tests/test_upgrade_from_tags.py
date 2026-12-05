@@ -37,6 +37,9 @@ MUST_HOLD_ROWS = {
     "batch_session": "v0.8.0",
     "member": "v0.9.0-beta.1",
 }
+# Columns whose old values a migration rewrites on purpose ("table.column"): left out of the
+# "nothing changed" comparison and checked by their own test (`test_not_food_data.py`).
+REWRITTEN = frozenset({"shop.aisle_order"})
 # The migration each saved database starts at (read from that release's own migrations).
 EXPECTED = {
     "v0.1.0": "d60b64f1e4ff",
@@ -51,6 +54,7 @@ EXPECTED = {
     "v0.7.0": "5fbd6d33c434",
     "v0.8.0": "a9d3f6b2c481",
     "v0.9.0-beta.1": "d3a9f1c7e254",
+    "v0.9.5": "e5b9c3a7d1f2",
 }
 
 
@@ -111,7 +115,11 @@ def _same_values(
             for name in columns
             if now[name] not in later[table][0] and f"{table}.{name}" not in GONE_ON_PURPOSE
         ]
-        kept = [name for name in columns if now[name] in later[table][0]]
+        kept = [
+            name
+            for name in columns
+            if now[name] in later[table][0] and f"{table}.{name}" not in REWRITTEN
+        ]
         pick_before = [columns.index(name) for name in kept]
         pick_after = [later[table][0].index(now[name]) for name in kept]
         old = sorted((tuple(row[i] for i in pick_before) for row in rows), key=repr)
@@ -141,6 +149,7 @@ def test_there_is_a_database_for_every_earlier_release() -> None:
         "v0.7.0",
         "v0.8.0",
         "v0.9.0-beta.1",
+        "v0.9.5",
     }
 
 

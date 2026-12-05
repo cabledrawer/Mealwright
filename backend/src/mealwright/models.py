@@ -449,7 +449,10 @@ class Place(Base):
     renaming a place never breaks them."""
 
     __tablename__ = "place"
-    __table_args__ = ({"sqlite_autoincrement": True},)  # a removed id is never handed out again
+    __table_args__ = (
+        CheckConstraint("area IN ('kitchen', 'home')", name="area_known"),
+        {"sqlite_autoincrement": True},
+    )  # a removed id is never handed out again
 
     id: Mapped[int] = mapped_column(primary_key=True)
     household_id: Mapped[int] = mapped_column(
@@ -457,6 +460,8 @@ class Place(Base):
     )
     name: Mapped[str] = mapped_column(String(40))
     kind: Mapped[str] = mapped_column(String(10))  # fridge, freezer, cupboard
+    # "kitchen" (shown on Pantry) or "home" (shown on Household), 0.10.0, cabledrawer 5 Dec.
+    area: Mapped[str] = mapped_column(String(10), default="kitchen", server_default="kitchen")
     position: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -503,6 +508,8 @@ class Food(Base):
     name: Mapped[str] = mapped_column(String(100))
     counted_as: Mapped[str] = mapped_column(String(10))  # weight, volume, count
     staple: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Not food (0.10.0, cabledrawer 4 Dec): kitchen roll, soap. Never in recipes or plans.
+    not_food: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     count_word: Mapped[str | None] = mapped_column(String(30))
     count_word_plural: Mapped[str | None] = mapped_column(String(30))
     place_id: Mapped[int | None] = mapped_column(ForeignKey("place.id", ondelete="SET NULL"))

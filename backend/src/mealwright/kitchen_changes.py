@@ -48,17 +48,33 @@ def place_added(kitchen: Kitchen, place: Place) -> Change:
         "place_added",
         f"Added the place {place.name}",
         None,
-        {"place": {"id": place.id, "new": place.name, "kind": place.kind}},
+        {"place": {"id": place.id, "new": place.name, "kind": place.kind, "area": place.area}},
     )
 
 
-def place_renamed(kitchen: Kitchen, place: Place, old: str) -> Change:
+def place_renamed(kitchen: Kitchen, place: Place, old: str, old_area: str = "kitchen") -> Change:
+    """A place renamed and/or moved between Kitchen and Home (0.10.0; both are this kind, so no
+    new kind reaches the screens' list of changes)."""
+    if old != place.name:
+        summary = f"Renamed the place {old} to {place.name}"
+    else:
+        # Proposed, for cabledrawer.
+        summary = f"Marked the place {place.name} as {place.area.title()}"
     return record(
         kitchen,
         "place_renamed",
-        f"Renamed the place {old} to {place.name}",
+        summary,
         None,
-        {"place": {"id": place.id, "old": old, "new": place.name, "kind": place.kind}},
+        {
+            "place": {
+                "id": place.id,
+                "old": old,
+                "new": place.name,
+                "kind": place.kind,
+                "area": place.area,
+                "old_area": old_area,
+            }
+        },
     )
 
 
@@ -333,7 +349,10 @@ def _undo_place_renamed(kitchen: Kitchen, data: dict[str, Any]) -> None:
             raise _cannot_undo(
                 f"That can’t be undone: there’s already a place called {other.name}."
             )
+    if data.get("area", place.area) != place.area:
+        raise _cannot_undo("That can’t be undone: the place has been moved again.")
     place.name = data["old"]
+    place.area = data.get("old_area", place.area)
     kitchen.db.flush()
 
 

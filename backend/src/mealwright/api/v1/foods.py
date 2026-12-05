@@ -125,6 +125,11 @@ AisleName = Literal[
     "frozen",
     "drinks",
     "household",
+    "cleaning",
+    "toiletries",
+    "baby",
+    "health",
+    "pets",
     "other",
 ]
 
@@ -172,6 +177,7 @@ class FoodOut(BaseModel):
     other_names: list[Ref]
     counted_as: CountedAsName
     staple: bool
+    not_food: bool  # 0.10.0 (cabledrawer 4 Dec): kitchen roll, soap
     count_word: str | None
     count_word_plural: str | None
     counted_as_display: str
@@ -219,6 +225,7 @@ class FoodListItem(BaseModel):
     matched_name: str | None
     counted_as: CountedAsName
     staple: bool
+    not_food: bool
     counted_as_display: str
     # The Pack column (F121): the Usual size ("jar", 500), how many other sizes there are, and
     # (only with no size at all) common sizes to pick from.
@@ -429,6 +436,7 @@ def food_out(kitchen: Kitchen, food: Food, merged_from: Food | None = None) -> F
         other_names=[Ref(id=n.id, name=n.name) for n in other_names(kitchen, food.id)],
         counted_as=cast(CountedAsName, food.counted_as),
         staple=food.staple,
+        not_food=food.not_food,
         count_word=food.count_word,
         count_word_plural=food.count_word_plural,
         counted_as_display=counted_as_text(food, usual),
@@ -595,6 +603,7 @@ def list_foods(
                 matched_name=matched,
                 counted_as=cast(CountedAsName, food.counted_as),
                 staple=food.staple,
+                not_food=food.not_food,
                 counted_as_display=counted_as_text(food, main),
                 pack=size_out(food, main) if main else None,
                 more_sizes=[size_out(food, s) for s in have if s is not main],
@@ -654,6 +663,7 @@ class NewFood(BaseModel):
     name: Name
     counted_as: CountedAsName | None = None
     staple: bool = False
+    not_food: bool = False
     place_id: StoredInt | None = None
     shop_id: StoredInt | None = None
     aisle: AisleName | None = None  # default: the bundled table's, else other
@@ -679,6 +689,7 @@ def create_food(body: NewFood, kitchen: Here, response: Response) -> FoodWrite:
             body.name,
             counted_as=body.counted_as,
             staple=body.staple,
+            not_food=body.not_food,
             place_id=body.place_id,
             shop_id=shop_id,
             aisle=body.aisle,
@@ -693,6 +704,7 @@ class FoodPatch(BaseModel):
     name: Name | None = None
     counted_as: CountedAsName | None = None
     staple: bool | None = None
+    not_food: bool | None = None
     count_word: Annotated[str, Field(max_length=30)] | None = None
     place_id: StoredInt | None = None
     shop_id: StoredInt | None = None
@@ -722,6 +734,7 @@ FIELD_NAMES = (
     "name",
     "counted_as",
     "staple",
+    "not_food",
     "count_word",
     "place_id",
     "shop_id",
@@ -890,6 +903,12 @@ def edit_food(food_id: StoredInt, body: FoodPatch, kitchen: Here, response: Resp
                     return None
                 food.staple = body.staple
                 summary = f"{name} is {'now' if body.staple else 'no longer'} a staple"
+            elif field_name == "not_food":
+                if body.not_food is None or body.not_food == food.not_food:
+                    return None
+                food.not_food = body.not_food
+                # Proposed, for cabledrawer.
+                summary = f"{name} is {'now' if body.not_food else 'no longer'} marked Not food"
             elif field_name == "count_word":
                 word = clean(body.count_word or "") or None
                 if word == food.count_word:

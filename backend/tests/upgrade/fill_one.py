@@ -133,6 +133,22 @@ def fill(client: TestClient, app: Any, has: Any, made: dict[str, Any]) -> None:
             201,
         )
     made["foods"] = len(foods)
+    if has("/starter-packs/{pack_id}/add"):
+        # 0.9.5: items from the Household starter pack, and one shop with its own aisle order.
+        # (No release has a route for a shop's aisle order yet, so, as for the second login
+        # before 0.9, that one is set with the release's own models.)
+        ok(
+            client.post(f"{API}/starter-packs/household/add", json={"keys": ["sugar", "tea"]}),
+            201,
+        )
+        made["household_pack_items"] = 2
+        from mealwright.models import Shop
+
+        with app.state.sessionmaker() as db:
+            shop = db.get(Shop, shop_id["Big supermarket"])
+            shop.aisle_order = ["dairy", "veg_fruit", "household", "other"]
+            db.commit()
+        made["aisle_order_shop"] = "Big supermarket"
 
     if has("/shopping/lists"):
         shopping(client, foods, shop_id, made)

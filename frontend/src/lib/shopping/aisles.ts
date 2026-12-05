@@ -13,6 +13,11 @@ export const AISLES: readonly { key: string; name: string }[] = [
   { key: 'frozen', name: 'Frozen' },
   { key: 'drinks', name: 'Drinks' },
   { key: 'household', name: 'Household' },
+  { key: 'cleaning', name: 'Cleaning' },
+  { key: 'toiletries', name: 'Toiletries' },
+  { key: 'baby', name: 'Baby' },
+  { key: 'health', name: 'Health' },
+  { key: 'pets', name: 'Pets' },
   { key: 'other', name: 'Other' }
 ];
 

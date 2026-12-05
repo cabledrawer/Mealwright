@@ -15,10 +15,10 @@ API = "/api/v1"
 
 def test_four_default_places(kitchen: TestClient) -> None:
     assert kitchen.get(f"{API}/places").json()["places"] == [
-        {"id": 1, "name": "Fridge", "kind": "fridge"},
-        {"id": 2, "name": "Freezer", "kind": "freezer"},
-        {"id": 3, "name": "Cupboard", "kind": "cupboard"},
-        {"id": 4, "name": "Spice rack", "kind": "cupboard"},
+        {"id": 1, "name": "Fridge", "kind": "fridge", "area": "kitchen"},
+        {"id": 2, "name": "Freezer", "kind": "freezer", "area": "kitchen"},
+        {"id": 3, "name": "Cupboard", "kind": "cupboard", "area": "kitchen"},
+        {"id": 4, "name": "Spice rack", "kind": "cupboard", "area": "kitchen"},
     ]
 
 
@@ -60,7 +60,7 @@ def test_add_a_place(kitchen: TestClient) -> None:
     response = kitchen.post(f"{API}/places", json={"name": "  Garage   fridge ", "kind": "fridge"})
     assert response.status_code == 201
     made = response.json()
-    assert made == {"id": made["id"], "name": "Garage fridge", "kind": "fridge"}
+    assert made == {"id": made["id"], "name": "Garage fridge", "kind": "fridge", "area": "kitchen"}
     listed = kitchen.get(f"{API}/places").json()["places"]
     assert [p["name"] for p in listed] == [
         "Fridge",
@@ -80,7 +80,7 @@ def test_a_place_name_the_household_has_is_a_409_with_that_place(kitchen: TestCl
     assert response.status_code == 409
     body = response.json()
     assert body["code"] == "name_taken"
-    assert body["place"] == {"id": 1, "name": "Fridge", "kind": "fridge"}
+    assert body["place"] == {"id": 1, "name": "Fridge", "kind": "fridge", "area": "kitchen"}
     assert len(kitchen.get(f"{API}/places").json()["places"]) == 4
 
 

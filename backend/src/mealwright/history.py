@@ -276,6 +276,7 @@ FIELDS = (
     "name",
     "counted_as",
     "staple",
+    "not_food",
     "count_word",
     "count_word_plural",
     "place_id",

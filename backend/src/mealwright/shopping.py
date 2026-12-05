@@ -861,6 +861,7 @@ def _new_food(act: Act, wanted: dict[str, Any]) -> tuple[Food, dict[str, Any], b
             name=name,
             counted_as=wanted.get("counted_as") or (row.counted_as if row else "weight"),
             staple=bool(wanted.get("staple", False)),
+            not_food=bool(wanted.get("not_food", False)),
             shop_id=suggested_shop(kitchen, name),
             aisle=guess_aisle(name, row),
             table_key=row.key if row else None,

@@ -50,7 +50,8 @@ VOLUME_ML = {
 # mealwright.aisles.AISLES; a test checks they match.
 AISLE_KEYS = (
     "veg_fruit", "meat_fish", "dairy", "bakery", "dry_goods", "tins_jars",
-    "spices", "frozen", "drinks", "household", "other",
+    "spices", "frozen", "drinks", "household", "cleaning", "toiletries", "baby", "health", "pets",
+    "other",
 )  # fmt: skip
 
 # Every USDA SR Legacy food category -> an aisle. A category missing from this map stops the

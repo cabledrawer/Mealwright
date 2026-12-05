@@ -115,6 +115,8 @@ class NewFoodAction(BaseModel):
     name: Annotated[str, Field(min_length=1, max_length=100)]
     counted_as: Literal["weight", "volume", "count"]
     staple: bool = False
+    # Not food (0.10.0, cabledrawer 5 Dec): an older phone leaves it out and makes food.
+    not_food: bool = False
     # Used only when this action makes the ingredient; ignored when the name is taken.
     sizes: Annotated[list[NewSizeAction], Field(max_length=10)] = Field(default_factory=list)
 

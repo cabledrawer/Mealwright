@@ -7,7 +7,7 @@ from datetime import date
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Response, status
-from pydantic import BaseModel, Field, StrictBool, field_validator
+from pydantic import BaseModel, Field, StrictBool, field_validator, model_validator
 from sqlalchemy import func, select
 
 from mealwright import amounts, kitchen_changes, removals
@@ -38,6 +38,8 @@ class PlaceOut(BaseModel):
     id: int
     name: str
     kind: Literal["fridge", "freezer", "cupboard"]
+    # Kitchen places show on Pantry, Home places on Household (0.10.0, cabledrawer 5 Dec).
+    area: Literal["kitchen", "home"] = "kitchen"
 
 
 class PlacesOut(BaseModel):
@@ -51,7 +53,7 @@ def list_places(kitchen: Here) -> PlacesOut:
     """Where food lives at home, in order."""
     return PlacesOut(
         places=[
-            PlaceOut(id=p.id, name=p.name, kind=p.kind)  # type: ignore[arg-type]
+            PlaceOut(id=p.id, name=p.name, kind=p.kind, area=p.area)  # type: ignore[arg-type]
             for p in places(kitchen.db, kitchen.household_id)
         ]
     )
@@ -60,6 +62,7 @@ def list_places(kitchen: Here) -> PlacesOut:
 class NewPlace(BaseModel):
     name: Annotated[str, Field(min_length=1, max_length=40)]
     kind: Literal["fridge", "freezer", "cupboard"]
+    area: Literal["kitchen", "home"] = "kitchen"
 
     @field_validator("name")
     @classmethod
@@ -81,7 +84,10 @@ def _added_before(earlier: Any, response: Response) -> PlaceOut:
     response.headers["Idempotent-Replayed"] = "true"
     response.status_code = status.HTTP_200_OK
     return PlaceOut(
-        id=added.get("id", 0), name=added.get("new", ""), kind=added.get("kind", "cupboard")
+        id=added.get("id", 0),
+        name=added.get("new", ""),
+        kind=added.get("kind", "cupboard"),
+        area=added.get("area", "kitchen"),
     )
 
 
@@ -104,7 +110,7 @@ def add_place(body: NewPlace, kitchen: Here, response: Response) -> PlaceOut:
         if fold(old.name) == fold(body.name):
             raise name_taken(
                 f"There’s already a place called {old.name}.",
-                place={"id": old.id, "name": old.name, "kind": old.kind},
+                place={"id": old.id, "name": old.name, "kind": old.kind, "area": old.area},
             )
     if len(existing) >= MAX_PLACES:
         raise Problem(
@@ -117,6 +123,7 @@ def add_place(body: NewPlace, kitchen: Here, response: Response) -> PlaceOut:
         household_id=kitchen.household_id,
         name=body.name,
         kind=body.kind,
+        area=body.area,
         position=max((p.position for p in existing), default=-1) + 1,
     )
     kitchen.db.add(place)
@@ -125,19 +132,34 @@ def add_place(body: NewPlace, kitchen: Here, response: Response) -> PlaceOut:
     earlier = commit(kitchen)
     if earlier is not None:
         return _added_before(earlier, response)  # the rolled-back row is not what was made
-    return PlaceOut(id=place.id, name=place.name, kind=place.kind)  # type: ignore[arg-type]
+    return _place_out(place)
+
+
+def _place_out(place: Place) -> PlaceOut:
+    return PlaceOut(id=place.id, name=place.name, kind=place.kind, area=place.area)  # type: ignore[arg-type]
 
 
 class RenamePlace(BaseModel):
-    name: Annotated[str, Field(min_length=1, max_length=40)]
+    """Rename a place, change its area, or both: at least one of `name` and `area`."""
+
+    name: Annotated[str, Field(min_length=1, max_length=40)] | None = None
+    area: Literal["kitchen", "home"] | None = None
 
     @field_validator("name")
     @classmethod
-    def _clean(cls, value: str) -> str:
+    def _clean(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         value = clean_name(value)
         if not value:
             raise ValueError(NAME_THE_PLACE)
         return value
+
+    @model_validator(mode="after")
+    def _something(self) -> RenamePlace:
+        if self.name is None and self.area is None:
+            raise ValueError("Send a name, an area, or both.")
+        return self
 
 
 def _find_place(kitchen: Kitchen, place_id: int) -> Place:
@@ -148,19 +170,20 @@ def _find_place(kitchen: Kitchen, place_id: int) -> Place:
 
 
 def _renamed_before(
-    kitchen: Kitchen, earlier: Any, response: Response, place_id: int, name: str
+    kitchen: Kitchen, earlier: Any, response: Response, place_id: int, name: str | None
 ) -> PlaceOut:
     """The place an earlier request with this key renamed, as that change stored it. A key
     that was kept by a save that changed nothing answers the place as it is now."""
     response.headers["Idempotent-Replayed"] = "true"
     if earlier.kind == "setting_kept":
         place = _find_place(kitchen, place_id)
-        return PlaceOut(id=place.id, name=place.name, kind=place.kind)  # type: ignore[arg-type]
+        return _place_out(place)
     renamed = (earlier.undo_data or {}).get("place") or {}
     return PlaceOut(
         id=renamed.get("id", place_id),
-        name=renamed.get("new", name),
+        name=renamed.get("new", name or ""),
         kind=renamed.get("kind", "cupboard"),
+        area=renamed.get("area", "kitchen"),
     )
 
 
@@ -168,9 +191,9 @@ def _renamed_before(
 def rename_place(
     place_id: StoredInt, body: RenamePlace, kitchen: Here, response: Response
 ) -> PlaceOut:
-    """Rename a place. Its kind (and so its rules) stays. A name another place of the
-    household has (ignoring case) is a 409 `name_taken`. In Recent changes with an Undo
-    (`place_renamed`). Anyone in the household can."""
+    """Rename a place and/or mark it Kitchen or Home (`area`). Its kind (and so its rules) stays.
+    A name another place of the household has (ignoring case) is a 409 `name_taken`.
+    In Recent changes with an Undo (`place_renamed`). Anyone in the household can."""
     earlier = replayed(kitchen)
     if earlier is None:
         lock_db(kitchen.db, kitchen.household)
@@ -178,25 +201,35 @@ def rename_place(
     if earlier is not None:
         return _renamed_before(kitchen, earlier, response, place_id, body.name)
     place = _find_place(kitchen, place_id)
-    for other in places(kitchen.db, kitchen.household_id):
-        if other.id != place.id and fold(other.name) == fold(body.name):
-            raise name_taken(
-                f"There’s already a place called {other.name}.",
-                place={"id": other.id, "name": other.name, "kind": other.kind},
-            )
+    if body.name is not None:
+        for other in places(kitchen.db, kitchen.household_id):
+            if other.id != place.id and fold(other.name) == fold(body.name):
+                raise name_taken(
+                    f"There’s already a place called {other.name}.",
+                    place={
+                        "id": other.id,
+                        "name": other.name,
+                        "kind": other.kind,
+                        "area": other.area,
+                    },
+                )
     old = place.name
-    if old == body.name:  # nothing changed: the key is still remembered
+    old_area = place.area
+    new_name = body.name if body.name is not None else old
+    new_area = body.area if body.area is not None else old_area
+    if old == new_name and old_area == new_area:  # nothing changed: the key is still remembered
         kitchen_changes.key_kept(kitchen)
         earlier = commit(kitchen)
         if earlier is not None:
             return _renamed_before(kitchen, earlier, response, place_id, body.name)
-        return PlaceOut(id=place.id, name=place.name, kind=place.kind)  # type: ignore[arg-type]
-    place.name = body.name
-    kitchen_changes.place_renamed(kitchen, place, old)
+        return _place_out(place)
+    place.name = new_name
+    place.area = new_area
+    kitchen_changes.place_renamed(kitchen, place, old, old_area)
     earlier = commit(kitchen)
     if earlier is not None:
         return _renamed_before(kitchen, earlier, response, place_id, body.name)
-    return PlaceOut(id=place.id, name=place.name, kind=place.kind)  # type: ignore[arg-type]
+    return _place_out(place)
 
 
 class Order(BaseModel):

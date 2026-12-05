@@ -217,6 +217,11 @@ file; any JSON reader reads the document.
 
 ## Changes
 
+- 0.10.0 (things that aren't food): every `food` row carries `not_food` (true or false) and every
+  `place` row carries `area` (`kitchen` or `home`). The format stays version 1: a file made
+  before 0.10.0 simply has neither column, and a reader should take a missing `not_food` as
+  false and a missing `area` as `kitchen`. A safety copy or backup made before 0.10.0 is
+  upgraded when Mealwright starts on it, which does exactly that.
 - Encrypted file, format 1 (0.9.5): the optional password, in its own section above. The zip
   and the document are unchanged (still version 1).
 - Version 1 (0.9.0): first version.

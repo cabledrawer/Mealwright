@@ -4,6 +4,10 @@ All notable changes to Mealwright are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- **0.10.0 data: "Not food" and a place's area (database change `a8c2e6f0b413`).** An ingredient can be marked Not food (`not_food`, default off) and a place has an area, `kitchen` or `home` (`area`, default `kitchen`). Both are in the API, the OpenAPI file, the docs, the export and the backup. Five new aisles (cleaning, toiletries, baby, health, pets) follow Household in every aisle list, and the upgrade adds them to each shop's saved aisle order. The Household starter pack stays food: nothing is marked by pack or on upgrade (cabledrawer 5 Dec). The sync action `new_food` takes an optional `not_food` (off when absent, so an older phone makes food). Undo restores both fields. New tests cover the migration both ways, an upgrade of a saved 0.9.5 database, the aisles, the API, Undo, the export and the sync action (including an item made offline then ticked into its place).
+
 ### Security
 
 - **Dev-tool warnings fixed (GHSA-ghv9-86vm-4v8m, 9.2; GHSA-m6qr-m48x-3xhh, 8.3; GHSA-w3gc-668g-rf8f, 8.1; GHSA-37g9-w4hg-h9qr, 7.5; GHSA-3924-r96c-gp9w, 3.7).** `cross-spawn` 7.0.6 → 7.1.1, `ws` 8.22.0 → 8.23.0 and `minimatch` 11.0.9 → 11.0.10. Dev tools only; not in the built app or the image.

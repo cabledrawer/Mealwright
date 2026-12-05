@@ -1529,7 +1529,10 @@ def test_place_and_shop_ids_migration_keeps_rows_and_never_reuses_an_id(tmp_path
         assert {i["name"] for i in inspect(engine).get_indexes(table)} == {
             f"ix_{table}_household_id"
         }
-    assert rows() == held
+    # 0.10.0 adds place.area (every old place is "kitchen"); nothing else about the rows changes.
+    after = rows()
+    assert after["shop"] == held["shop"]
+    assert after["place"] == [(*row, "kitchen") for row in held["place"]]
     assert _row_counts(engine, skip) == before
     with engine.begin() as connection:
         assert (
