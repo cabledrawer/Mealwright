@@ -336,7 +336,7 @@ def _add_new(s: S0, name: str, **new_food: Any) -> str:
     return item_id
 
 
-def test_a_new_food_action_with_not_food_makes_a_not_food_item(kitchen: TestClient) -> None:
+def test_sy74_a_new_food_action_with_not_food_makes_a_not_food_item(kitchen: TestClient) -> None:
     s = s0(kitchen)
     _add_new(s, "Dishwasher tablets", not_food=True)
     _add_new(s, "Parsley")  # an older phone leaves the field out: food
@@ -346,7 +346,7 @@ def test_a_new_food_action_with_not_food_makes_a_not_food_item(kitchen: TestClie
     assert _food_named(kitchen, "Salt substitute").not_food is False
 
 
-def test_a_new_food_action_refuses_a_not_food_that_is_not_true_or_false(
+def test_sy75_a_new_food_action_refuses_a_not_food_that_is_not_true_or_false(
     kitchen: TestClient,
 ) -> None:
     s = s0(kitchen)
@@ -371,13 +371,15 @@ def test_a_new_food_action_refuses_a_not_food_that_is_not_true_or_false(
         assert session.scalars(select(Food).where(Food.name == "Foil")).first() is None
 
 
-def test_an_existing_name_keeps_its_own_not_food(kitchen: TestClient) -> None:
+def test_sy76_an_existing_name_keeps_its_own_not_food(kitchen: TestClient) -> None:
     s = s0(kitchen)
     _add_new(s, "Onions", not_food=True)  # the name is taken: the action's switch is ignored
     assert _food_named(kitchen, "Onions").not_food is False
 
 
-def test_a_counted_not_food_tick_puts_stock_in_its_usual_home_place(kitchen: TestClient) -> None:
+def test_sy77_a_counted_not_food_tick_puts_stock_in_its_usual_home_place(
+    kitchen: TestClient,
+) -> None:
     s = s0(kitchen)
     bathroom = _home_place(kitchen)
     roll = food(kitchen, "Toilet roll", counted_as="count", not_food=True, place_id=bathroom)
@@ -392,7 +394,9 @@ def test_a_counted_not_food_tick_puts_stock_in_its_usual_home_place(kitchen: Tes
     assert _stock(kitchen, roll["id"]) == [("Bathroom", 4)]
 
 
-def test_a_not_food_item_made_offline_then_ticked_goes_to_its_place(kitchen: TestClient) -> None:
+def test_sy78_a_not_food_item_made_offline_then_ticked_goes_to_its_place(
+    kitchen: TestClient,
+) -> None:
     """The phone's queue: add (with new_food) and tick together, then the place is chosen."""
     s = s0(kitchen)
     item_id = _add_new(s, "Bin bags", not_food=True)
@@ -404,7 +408,7 @@ def test_a_not_food_item_made_offline_then_ticked_goes_to_its_place(kitchen: Tes
     assert _stock(kitchen, bags.id) == [("Under the sink", 2)]
 
 
-def test_a_staple_not_food_tick_records_the_tick_with_no_stock(kitchen: TestClient) -> None:
+def test_sy79_a_staple_not_food_tick_records_the_tick_with_no_stock(kitchen: TestClient) -> None:
     s = s0(kitchen)
     bathroom = _home_place(kitchen)
     soap = food(kitchen, "Hand soap", not_food=True, staple=True, place_id=bathroom)
