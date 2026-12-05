@@ -149,7 +149,7 @@ def test_not_food_is_read_created_and_changed_with_an_undo(kitchen: TestClient) 
     assert {row["name"]: row["not_food"] for row in listed}["Kitchen roll"] is True
     changed = ok(kitchen.patch(f"{API}/foods/{plain['id']}", json={"not_food": True}))
     assert changed["food"]["not_food"] is True
-    assert changed["change"]["summary"] == "Rice is now marked Not food"
+    assert changed["change"]["summary"] == "Rice is now marked as not an ingredient"
     assert (
         ok(kitchen.patch(f"{API}/foods/{plain['id']}", json={"not_food": True})).get("change")
         is None

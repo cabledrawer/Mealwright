@@ -908,7 +908,11 @@ def edit_food(food_id: StoredInt, body: FoodPatch, kitchen: Here, response: Resp
                     return None
                 food.not_food = body.not_food
                 # Proposed, for cabledrawer.
-                summary = f"{name} is {'now' if body.not_food else 'no longer'} marked Not food"
+                summary = (
+                    f"{name} is now marked as not an ingredient"
+                    if body.not_food
+                    else f"{name} is marked as an ingredient again"
+                )
             elif field_name == "count_word":
                 word = clean(body.count_word or "") or None
                 if word == food.count_word:

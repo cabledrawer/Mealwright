@@ -1,21 +1,25 @@
 {
 "places": [
 {
+"area": "kitchen",
 "id": 1,
 "kind": "fridge",
 "name": "Fridge"
 },
 {
+"area": "kitchen",
 "id": 2,
 "kind": "freezer",
 "name": "Freezer"
 },
 {
+"area": "kitchen",
 "id": 3,
 "kind": "cupboard",
 "name": "Cupboard"
 },
 {
+"area": "kitchen",
 "id": 4,
 "kind": "cupboard",
 "name": "Spice rack"

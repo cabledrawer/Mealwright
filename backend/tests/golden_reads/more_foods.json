@@ -15,6 +15,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 000",
+"not_food": false,
 "other_names": [
 "Also called 000"
 ],
@@ -47,6 +48,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 001",
+"not_food": false,
 "other_names": [
 "Also called 001"
 ],
@@ -79,6 +81,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 002",
+"not_food": false,
 "other_names": [
 "Also called 002"
 ],
@@ -111,6 +114,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 003",
+"not_food": false,
 "other_names": [
 "Also called 003"
 ],
@@ -143,6 +147,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 004",
+"not_food": false,
 "other_names": [
 "Also called 004"
 ],
@@ -175,6 +180,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 005",
+"not_food": false,
 "other_names": [
 "Also called 005"
 ],
@@ -207,6 +213,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 006",
+"not_food": false,
 "other_names": [
 "Ingredient 009"
 ],
@@ -260,6 +267,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 007",
+"not_food": false,
 "other_names": [],
 "pack": null,
 "pack_suggestions": [
@@ -304,6 +312,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Ingredient 008",
+"not_food": false,
 "other_names": [],
 "pack": null,
 "pack_suggestions": [
@@ -355,6 +364,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Staple 000",
+"not_food": false,
 "other_names": [],
 "pack": null,
 "pack_suggestions": [],
@@ -374,6 +384,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Staple 001",
+"not_food": false,
 "other_names": [],
 "pack": null,
 "pack_suggestions": [],
@@ -393,6 +404,7 @@
 "maybe_same": [],
 "more_sizes": [],
 "name": "Staple 002",
+"not_food": false,
 "other_names": [],
 "pack": null,
 "pack_suggestions": [],

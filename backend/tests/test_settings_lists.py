@@ -311,7 +311,7 @@ def test_removing_a_shop_twice_with_one_key_is_one_removal(kitchen: TestClient) 
 def test_rename_and_order_places(member: TestClient, kitchen: TestClient) -> None:
     spice = place_id(kitchen, "Spice rack")
     renamed = ok(member.patch(f"{API}/places/{spice}", json={"name": " Spices "}))
-    assert renamed == {"id": spice, "name": "Spices", "kind": "cupboard"}
+    assert renamed == {"id": spice, "name": "Spices", "kind": "cupboard", "area": "kitchen"}
     clash = kitchen.patch(f"{API}/places/{spice}", json={"name": "cupboard"})
     assert clash.status_code == 409 and clash.json()["code"] == "name_taken"
     ids = [p["id"] for p in ok(kitchen.get(f"{API}/places"))["places"]]
@@ -331,7 +331,7 @@ def test_an_empty_place_is_removed_and_undo_makes_it_again(kitchen: TestClient) 
     ok(kitchen.post(f"{API}/changes/{removed['change']['id']}/undo"))
     back = ok(kitchen.get(f"{API}/places"))["places"]
     assert names(back) == ["Fridge", "Freezer", "Cupboard", "Spice rack"]
-    assert back[3] == {"id": spice, "name": "Spice rack", "kind": "cupboard"}
+    assert back[3] == {"id": spice, "name": "Spice rack", "kind": "cupboard", "area": "kitchen"}
 
 
 def test_a_place_with_things_in_it_says_how_many_and_stays(kitchen: TestClient) -> None:
