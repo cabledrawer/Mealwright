@@ -36,7 +36,7 @@ test('a new item ticked Not food is an item: its editor says Item, and it is kep
     ? page.getByRole('dialog', { name: 'Edit item' })
     : page.getByRole('complementary', { name: 'Edit item' });
   await expect(editor).toBeVisible();
-  await expect(editor.getByRole('switch', { name: 'Not food' })).toHaveAttribute(
+  await expect(editor.getByRole('switch', { name: 'Not food', exact: true })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -65,7 +65,7 @@ test('the filter reads All, Food and Not food, opens on All, and tags not-food r
   await page.goto('/recipes/ingredients');
   const show = page.getByRole('group', { name: 'Show only' });
   await expect(show.getByRole('button')).toHaveText(['All', 'Food', 'Not food']);
-  await expect(show.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(show.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText(/ingredients? · \d+ not food/)).toBeVisible();
 
   const list = page.getByRole('region', { name: 'All ingredients' });
@@ -74,11 +74,11 @@ test('the filter reads All, Food and Not food, opens on All, and tags not-food r
   const row = list.getByRole('button', { name: new RegExp(`^${name}`) });
   await expect(row).toContainText('Not food');
 
-  await show.getByRole('button', { name: 'Food' }).click();
-  await expect(show.getByRole('button', { name: 'Food' })).toHaveAttribute('aria-pressed', 'true');
+  await show.getByRole('button', { name: 'Food', exact: true }).click();
+  await expect(show.getByRole('button', { name: 'Food', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(row).toHaveCount(0);
 
-  await show.getByRole('button', { name: 'Not food' }).click();
+  await show.getByRole('button', { name: 'Not food', exact: true }).click();
   await expect(row).toBeVisible();
   // Under the filter every row is not food, so the tag is left off.
   await expect(row).not.toContainText('Not food');
