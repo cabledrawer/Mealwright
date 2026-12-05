@@ -58,7 +58,6 @@ def place_renamed(kitchen: Kitchen, place: Place, old: str, old_area: str = "kit
     if old != place.name:
         summary = f"Renamed the place {old} to {place.name}"
     else:
-        # Proposed, for cabledrawer.
         summary = f"Marked the place {place.name} as {place.area.title()}"
     return record(
         kitchen,

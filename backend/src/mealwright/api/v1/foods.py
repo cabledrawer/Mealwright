@@ -907,7 +907,6 @@ def edit_food(food_id: StoredInt, body: FoodPatch, kitchen: Here, response: Resp
                 if body.not_food is None or body.not_food == food.not_food:
                     return None
                 food.not_food = body.not_food
-                # Proposed, for cabledrawer.
                 summary = (
                     f"{name} is now marked as not an ingredient"
                     if body.not_food
