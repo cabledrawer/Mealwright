@@ -43,6 +43,8 @@ interface Pending {
   mode: 'make' | 'choose';
   /** How the typed amount counts it ("1 l" is by volume): the dialog starts there. */
   hint: CountedAs | null;
+  /** Made for a recipe line: it is food, so the dialog leaves out the Not food tick. */
+  forRecipe: boolean;
   resolve: (answer: Made | Chosen | null) => void;
 }
 
@@ -104,8 +106,8 @@ class NewIngredientFlow {
   }
 
   /** Open the dialog. Resolves with the ingredient once it exists, or null if cancelled. */
-  ask(name = ''): Promise<Made | null> {
-    return this.#open(name, 'make') as Promise<Made | null>;
+  ask(name = '', forRecipe = false): Promise<Made | null> {
+    return this.#open(name, 'make', null, forRecipe) as Promise<Made | null>;
   }
 
   /** Open the dialog only to ask: nothing is made until the caller sends it. */
@@ -116,11 +118,12 @@ class NewIngredientFlow {
   #open(
     name: string,
     mode: Pending['mode'],
-    hint: CountedAs | null = null
+    hint: CountedAs | null = null,
+    forRecipe = false
   ): Promise<Made | Chosen | null> {
     this.current?.resolve(null);
     const asked = new Promise<Made | Chosen | null>((resolve) => {
-      this.current = { name: name.trim(), mode, hint, resolve };
+      this.current = { name: name.trim(), mode, hint, forRecipe, resolve };
     });
     this.#fetch();
     return asked;

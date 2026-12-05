@@ -202,15 +202,17 @@
       </div>
 
       <!-- Proposed, for cabledrawer: the tick's words are the mockup's (Dark-NewItem10-Phone). -->
-      <label class="tick">
-        <input type="checkbox" bind:checked={notFood} aria-describedby="{uid}-not-food-hint" />
-        <span class="tick-text">
-          <span class="label">Not food</span>
-          <span class="hint" id="{uid}-not-food-hint"
-            >Kept out of recipes. It goes on the Household page when it’s in a Home place.</span
-          >
-        </span>
-      </label>
+      {#if !pending?.forRecipe}
+        <label class="tick">
+          <input type="checkbox" bind:checked={notFood} aria-describedby="{uid}-not-food-hint" />
+          <span class="tick-text">
+            <span class="label">Not food</span>
+            <span class="hint" id="{uid}-not-food-hint"
+              >Kept out of recipes. It goes on the Household page when it’s in a Home place.</span
+            >
+          </span>
+        </label>
+      {/if}
 
       {#if how !== 'staple'}
         <section aria-labelledby="{uid}-sizes">

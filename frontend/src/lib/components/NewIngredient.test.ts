@@ -119,4 +119,14 @@ describe('the Not food tick', () => {
     await vi.waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies[1]).not.toHaveProperty('not_food');
   });
+
+  it('has no tick when the item is made for a recipe line: it is food', async () => {
+    void newIngredient.ask('Rice', true);
+    const add = page.getByRole('button', { name: 'Add', exact: true });
+    await expect.element(add).toBeVisible();
+    expect(document.querySelector('.tick')).toBeNull();
+    await add.click();
+    await vi.waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).not.toHaveProperty('not_food');
+  });
 });
