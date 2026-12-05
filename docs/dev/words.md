@@ -1388,3 +1388,4 @@ All cabledrawer 12 Nov.
 - **Words in use (cabledrawer 5 Dec):** the filter's group is labelled **Show only** (the older chips keep **Show**); a plan refuses a not-food item with **That item can’t go in the plan.**; the count line keeps **· shared by …** after **N not food**.
 - **The toast after the switch (proposed, for cabledrawer):** **<name> is now marked Not food** and **<name> is no longer marked Not food**.
 - **Not food tick (cabledrawer 5 Dec):** left out of the new-item dialog when the item is made for a recipe line (it is food).
+- **Places: Kitchen or Home (mockup `Dark-Places10-Phone`):** on Settings › Shops & places, the line **Kitchen places show on Pantry. Home places show on Household.** and, on each place, a two-way switch **Kitchen** · **Home** named **{place} shows on** (for example "Fridge shows on"), as the mockup shows. Words from the mockup only; nothing proposed.

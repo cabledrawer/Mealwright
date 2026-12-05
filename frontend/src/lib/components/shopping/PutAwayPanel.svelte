@@ -14,6 +14,8 @@
   /** The row the "+ Place" box was opened for: the place goes to it, whatever is ticked or
    * undone while the server answers (L3). */
   let addingFor: ListItem | null = null;
+  /** That row is a not-food item: its new place starts as Home (0.10.0). */
+  let addingNotFood = $state(false);
 
   const last = $derived(model.lastTicked);
   const item = $derived(last ? model.item(last.itemId) : undefined);
@@ -50,6 +52,7 @@
             onchange={(event) => {
               if (event.currentTarget.value === NEW_PLACE) {
                 addingFor = item;
+                addingNotFood = model.food(item.food_id)?.not_food ?? false;
                 addingPlace = true;
                 event.currentTarget.value = String(placeId);
               } else void model.putAway(item, Number(event.currentTarget.value));
@@ -65,7 +68,7 @@
     </div>
     {#if addingPlace && placeId !== null}
       <NewPlace
-        notFood={() => (addingFor ? model.notFoodOf(addingFor.food_id) : Promise.resolve(false))}
+        notFood={addingNotFood}
         onadded={(added) => {
           addingPlace = false;
           // Still ticked: put it there. Undone or removed meanwhile: the place is made, no more.

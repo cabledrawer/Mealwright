@@ -96,8 +96,6 @@ export interface ShopFood {
   place_id: number | null;
   count_word?: string | null;
   count_word_plural?: string | null;
-  /** Not sent by "changes since" (the copy has no such field): known only for a line added here. */
-  not_food?: boolean;
   /** Unknown (not sent by the online views): ask the server when needed. */
   sizes: FoodSize[] | null;
   /** Removed, or merged into another ingredient: kept so old lines still show a name, but

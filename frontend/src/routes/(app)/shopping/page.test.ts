@@ -4,7 +4,6 @@ import { page, userEvent } from 'vitest/browser';
 import NewIngredient from '#lib/components/NewIngredient.svelte';
 import Toast from '#lib/components/Toast.svelte';
 import { ME, fakeShopping, sampleCopy, tick } from '#lib/testing/fakeShopping.js';
-import { toorDal } from '#lib/testing/fakeApi.js';
 import { dropPhone, freshPhone } from '#lib/testing/phone.js';
 import { loadDeviceId } from '#lib/offline/device.js';
 import { addToQueue, readQueue, saveCopy } from '#lib/offline/store.js';
@@ -524,11 +523,10 @@ describe('the Shopping page', () => {
   });
 
   it('desktop: “+ Place” for a not-food item makes a Home place; for food, a Kitchen one (0.10.0)', async () => {
-    // Onions stand in for the not-food item here (the lookup is by ingredient, whatever it is).
+    // Onions stand in for the not-food item here (the copy's food row says so).
+    copy.foods.find((f) => f.id === 1)!.not_food = true;
     Object.assign(row('i-yoghurt')!, { amount: 500, display: '500 g' });
     await render(1000, {
-      'GET /foods/1': [200, toorDal({ id: 1, name: 'Onions', not_food: true })],
-      'GET /foods/3': [200, toorDal({ id: 3, name: 'Yoghurt', not_food: false })],
       'POST /places': (request) => [
         201,
         {
@@ -562,8 +560,8 @@ describe('the Shopping page', () => {
   });
 
   it('phone: “+ Place” under Change for a not-food item makes a Home place (0.10.0)', async () => {
+    copy.foods.find((f) => f.id === 1)!.not_food = true;
     await render(390, {
-      'GET /foods/1': [200, toorDal({ id: 1, name: 'Onions', not_food: true })],
       'POST /places': [201, { id: 9, name: 'Bathroom', kind: 'cupboard', area: 'home' }]
     });
     await page.getByRole('checkbox', { name: 'Tick Onions' }).click();
