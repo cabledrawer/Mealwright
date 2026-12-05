@@ -68,8 +68,14 @@ test('the way in: the phone’s Home tab, the computer’s Household entry', asy
     await expect(tabs.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
   } else {
     const sidebar = page.getByRole('complementary', { name: 'Sidebar' }).getByRole('navigation', { name: 'Main' });
-    const names = (await sidebar.getByRole('link').allTextContents()).map((t) => t.trim().replace(/\s.*$/, ''));
-    expect(names.slice(names.indexOf('Pantry'), names.indexOf('Pantry') + 3)).toEqual(['Pantry', 'Ingredients', 'Household']);
+    // Pantry, Ingredients, Household: in that order (the sidebar's links may still be arriving).
+    await expect
+      .poll(async () => {
+        const names = (await sidebar.getByRole('link').allTextContents()).map((t) => t.trim().replace(/\s.*$/, ''));
+        const at = names.indexOf('Pantry');
+        return at < 0 ? [] : names.slice(at, at + 3);
+      })
+      .toEqual(['Pantry', 'Ingredients', 'Household']);
     await sidebar.getByRole('link', { name: /^Household/ }).click();
     await expect(sidebar.getByRole('link', { name: /^Household/ })).toHaveAttribute('aria-current', 'page');
   }

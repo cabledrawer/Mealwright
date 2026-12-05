@@ -71,7 +71,9 @@
     gap: 3px;
     min-height: var(--touch-target);
     color: var(--color-text-muted);
-    font-size: var(--text-xs);
+    /* Six tabs (0.10): at 200% text they can't all be 24px, so the labels stop growing at 14px
+       and stay whole on one line, down to 320 px wide. */
+    font-size: min(var(--text-xs), 14px);
     font-weight: var(--weight-semibold);
     text-decoration: none;
   }

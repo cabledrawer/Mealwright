@@ -436,7 +436,7 @@ test.describe('desktop sidebar', () => {
       const names = (await main.locator(':scope > a').allInnerTexts())
         .map((t) => t.trim())
         .filter((t) => !t.startsWith('Batch cook'));
-      expect(names).toEqual(['Today', 'Plan', 'Shopping', 'Pantry', 'Ingredients', 'Recipes']);
+      expect(names).toEqual(['Today', 'Plan', 'Shopping', 'Pantry', 'Ingredients', 'Household', 'Recipes']);
     }).toPass();
     const ingredients = main.locator(':scope > a', { hasText: 'Ingredients' });
     await expect(ingredients).toHaveAttribute('href', '/recipes/ingredients');
