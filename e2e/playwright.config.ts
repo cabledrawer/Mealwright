@@ -106,6 +106,9 @@ export default defineConfig({
     // Not food in use (0.10).
     { name: 'phone 0.10 not food', testMatch: 'not-food.spec.ts', use: { ...phone, storageState: AUTH_FILE } },
     { name: 'desktop 0.10 not food', testMatch: 'not-food.spec.ts', use: { ...desktop, storageState: AUTH_FILE } },
+    // Places: Kitchen or Home (0.10).
+    { name: 'phone 0.10 places', testMatch: 'places-area.spec.ts', use: { ...phone, storageState: AUTH_FILE } },
+    { name: 'desktop 0.10 places', testMatch: 'places-area.spec.ts', use: { ...desktop, storageState: AUTH_FILE } },
     // Shopping and the "Pantry keeps it by" question (0.3).
     { name: 'phone 0.8 pack sizes', testMatch: 'pack-sizes.spec.ts', use: { ...phone, storageState: AUTH_FILE } },
     { name: 'desktop 0.8 pack sizes', testMatch: 'pack-sizes.spec.ts', use: { ...desktop, storageState: AUTH_FILE } },
