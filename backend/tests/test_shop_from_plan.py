@@ -1030,3 +1030,29 @@ def test_got_it_is_a_patch_on_the_staple_with_a_true_or_false(kitchen: TestClien
     assert ok(kitchen.patch(url, json={"got_it": True}))["staples"] == []
     back = ok(kitchen.patch(url, json={"got_it": False}))["staples"]
     assert [s["food"]["name"] for s in back] == ["Patch oil"]
+
+
+def test_a_not_food_item_never_goes_from_the_plan_to_the_list(
+    kitchen: TestClient, rice: dict[str, Any]
+) -> None:
+    """0.10.0 (cabledrawer 4 Dec): a recipe saved before the item was marked Not food still
+    shops for the rest, and the item itself can't be planned on its own."""
+    roll = new_food(kitchen, "Plan kitchen roll")
+    sambar = recipe(kitchen, "Sambar", line(rice["id"], 200, "g"), line(roll["id"], 100, "g"))
+    assert ok(kitchen.patch(f"{API}/foods/{roll['id']}", json={"not_food": True}))
+    plan(kitchen, sambar)
+    assert amounts(kitchen) == {rice["id"]: 200}
+
+    slot = dinner(kitchen)
+    refused = kitchen.post(
+        f"{API}/plan/items",
+        json={"date": day(kitchen, 2).isoformat(), "slot_id": slot, "food_id": roll["id"]},
+    )
+    assert refused.status_code == 422 and refused.json()["code"] == "not_food"
+    assert (
+        kitchen.post(
+            f"{API}/plan/items",
+            json={"date": day(kitchen, 2).isoformat(), "slot_id": slot, "food_id": rice["id"]},
+        ).status_code
+        == 201
+    )

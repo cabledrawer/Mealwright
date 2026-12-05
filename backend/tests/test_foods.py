@@ -747,3 +747,26 @@ def test_guess_skips_names_of_several_things(kitchen: TestClient) -> None:
 
 def test_guess_needs_sign_in(client: TestClient) -> None:
     assert client.get(f"{API}/foods/guess", params={"name": "Onion"}).status_code == 401
+
+
+def test_not_food_filter_leaves_out_or_keeps_only_not_food_items(kitchen: TestClient) -> None:
+    """0.10.0 (cabledrawer 4 Dec): `?not_food=false` is what the recipe pickers ask for, and the
+    Ingredients screen's Food and Not food chips; the counts stay the whole household's."""
+    add(kitchen, "Onion")
+    add(kitchen, "Toor dal")
+    roll = kitchen.post(f"{API}/foods", json={"name": "Kitchen roll", "not_food": True}).json()
+    assert roll["food"]["not_food"] is True
+
+    def names(**query: str) -> list[str]:
+        found = kitchen.get(f"{API}/foods", params=query).json()
+        return [f["name"] for f in found["foods"]]
+
+    assert names() == ["Kitchen roll", "Onion", "Toor dal"]
+    assert names(not_food="false") == ["Onion", "Toor dal"]
+    assert names(not_food="true") == ["Kitchen roll"]
+    # Searching by name respects it too, and so does the total.
+    assert names(q="roll", not_food="false") == []
+    assert names(q="roll", not_food="true") == ["Kitchen roll"]
+    food_only = kitchen.get(f"{API}/foods", params={"not_food": "false"}).json()
+    assert food_only["total"] == 2
+    assert food_only["counts"]["all"] == 3 and food_only["counts"]["not_food"] == 1

@@ -247,6 +247,7 @@ class FoodCounts(BaseModel):
     unused: int  # ingredients no recipe uses ("Not in any recipe")
     maybe_same: int  # foods with at least one match
     maybe_same_pairs: int  # pairs: what the "Maybe the same" chip counts
+    not_food: int  # 0.10.0: kitchen roll, soap (the Ingredients screen's "18 not food")
 
 
 class FoodList(BaseModel):
@@ -527,9 +528,12 @@ def list_foods(
     filter: Literal["all", "staples", "maybe_same", "unused"] = "all",
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
     after: Annotated[str | None, Query(pattern=r"^\d{1,9}$")] = None,
+    not_food: bool | None = None,
 ) -> FoodList:
     """Every food, searchable by any of its names. Filters: All · Staples · Maybe the same ·
-    Not in any recipe (`unused`)."""
+    Not in any recipe (`unused`). `not_food` (0.10.0, cabledrawer 4 Dec): `false` leaves out
+    what is marked Not food (recipe pickers, import matching, the Food chip); `true` lists only
+    those (the Not food chip); left out, both. `total` and `next` follow it; `counts` don't."""
     foods = all_foods(kitchen)
     names = names_by_food(kitchen)
     same = maybe_same(kitchen, foods, names)
@@ -563,11 +567,14 @@ def list_foods(
         maybe_same_pairs=len(
             {(min(a, b), max(a, b)) for a, others in same.items() for b in others}
         ),
+        not_food=sum(f.not_food for f in foods),
     )
 
     needle = fold(q.strip())
     scored: list[tuple[int, str, Food, str | None]] = []
     for food in foods:
+        if not_food is not None and food.not_food != not_food:
+            continue
         if filter == "staples" and not food.staple:
             continue
         if filter == "maybe_same" and food.id not in same:

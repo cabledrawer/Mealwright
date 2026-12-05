@@ -873,3 +873,17 @@ def test_the_ingredient_is_matched_when_no_recipe_has_its_name(db: Session) -> N
     add_recipe(db, "Dosa batter", removed=True)  # in the trash: not offered
     add_recipe(db, "Dosa batter", household=2)  # next door's: never seen
     assert match(db, "dosa batter").label == "matched"
+
+
+def test_a_not_food_item_is_never_matched_to_a_line(db: Session) -> None:
+    """0.10.0 (cabledrawer 4 Dec): a line that would have matched only a not-food item is left
+    for the person to answer; the same name as food still matches."""
+    roll = add_food(db, "Kitchen roll", staple=True)
+    roll.not_food = True
+    db.commit()
+    assert [f.name for f in kitchen_of(db, 1).foods] == []
+    assert match(db, "1 kitchen roll").label == "needs_you"
+
+    add_food(db, "Onions", counted_as="count")
+    assert [f.name for f in kitchen_of(db, 1).foods] == ["Onions"]
+    assert match(db, "2 onions").label == "matched"

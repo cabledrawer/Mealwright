@@ -183,8 +183,8 @@ class KnownIngredients:
 
 
 def kitchen_of(db: DbSession, household_id: int) -> KnownIngredients:
-    """One read of the household's ingredients (not removed, not merged away), their other
-    names and sizes, and its places. Every query is limited to this household."""
+    """One read of the household's ingredients (not removed, not merged away, not marked Not
+    food), their other names and sizes, and its places. Every query is limited to this household."""
     foods = list(
         db.scalars(
             select(Food)
@@ -192,6 +192,9 @@ def kitchen_of(db: DbSession, household_id: int) -> KnownIngredients:
                 Food.household_id == household_id,
                 Food.removed_at.is_(None),
                 Food.merged_into_id.is_(None),
+                # A not-food item is never matched to a recipe line (0.10.0, cabledrawer 4 Dec):
+                # a line that would have matched only it is left for the person to answer.
+                Food.not_food.is_(False),
             )
             .order_by(Food.id)
         )

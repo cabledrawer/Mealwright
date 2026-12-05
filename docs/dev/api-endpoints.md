@@ -368,16 +368,17 @@ The client shows the question with the "Remember for next time" switch (on by de
 
 ### 6.2 Foods (the Ingredients screen)
 
-**`GET /api/v1/foods?q=dal&filter=all&limit=50&after=<cursor>`**
+**`GET /api/v1/foods?q=dal&filter=all&not_food=false&limit=50&after=<cursor>`**
 
 - `q` matches the name or any other name, ignoring case and accents; names starting with `q` come first, then names containing it, then alphabetical. Results say which name matched.
 - `filter`: `all` · `staples` · `maybe_same`. ("Not in any recipe" arrives with recipes in 0.4; the parameter value will be `unused`.)
+- `not_food` (0.10.0, cabledrawer 4 Dec; the one new query option): `false` leaves out what is marked Not food (the recipe ingredient pickers, import matching on the phone, the Food chip); `true` lists only those (the Not food chip); left out, both. `total` and `next` follow it; `counts` always count the whole household. `counts.not_food` is how many items are marked Not food.
 - Merged-away and removed foods never appear.
 
 ```json
 {
   "total": 142,
-  "counts": { "all": 142, "staples": 31, "maybe_same": 2, "maybe_same_pairs": 1 },
+  "counts": { "all": 142, "staples": 31, "maybe_same": 2, "maybe_same_pairs": 1, "not_food": 0 },
   "foods": [
     {
       "id": 7, "name": "Toor dal",

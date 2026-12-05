@@ -428,3 +428,11 @@ def test_the_undo_data_keeps_the_drafts_names_for_the_problem_report(
         names = {name for name, _ in problem_report.undo_names(change.undo_data)}
     assert "Dish b" in names
     assert any("soya sauce" in n.lower() for n in names)
+
+
+def test_a_group_never_suggests_a_not_food_item(waiting: TestClient) -> None:
+    """0.10.0 (cabledrawer 4 Dec): the same name as a not-food item is not offered."""
+    soy = make_food(waiting, "Soya sauce")
+    assert groups(waiting)["groups"][0]["suggestion"]["id"] == soy
+    assert waiting.patch(f"{API}/foods/{soy}", json={"not_food": True}).status_code == 200
+    assert groups(waiting)["groups"][0]["suggestion"] is None
