@@ -714,6 +714,7 @@
             {#if picking === 'stand-in'}
               <FoodPicker
                 label="Can use instead of {food.name}"
+                foodOnly
                 exclude={excluded(food)}
                 onpick={pickStandIn}
                 oncancel={() => (picking = null)}

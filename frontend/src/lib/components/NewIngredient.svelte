@@ -201,7 +201,7 @@
         {/each}
       </div>
 
-      <!-- Proposed, for cabledrawer: the tick's words are the mockup's (Dark-NewItem10-Phone). -->
+      <!-- The tick and its hint are cabledrawer's words (spec 0.10.0; mockup Dark-NewItem10-Phone). -->
       {#if !pending?.forRecipe}
         <label class="tick">
           <input type="checkbox" bind:checked={notFood} aria-describedby="{uid}-not-food-hint" />

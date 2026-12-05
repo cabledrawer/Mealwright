@@ -381,6 +381,17 @@ describe('the ingredient editor, opened from anywhere', () => {
     await expect.element(dialog.getByText(/tuvar dal/)).toBeVisible();
   });
 
+  it('the stand-in picker lists ingredients only, never a not-food item (0.10.0)', async () => {
+    const dialog = await openToorDal();
+    await dialog.getByRole('button', { name: '+ Add' }).last().click();
+    await userEvent.keyboard('rice');
+    await vi.waitFor(() =>
+      expect(requests.some((r) => r.path === '/foods' && r.url.includes('not_food=false'))).toBe(
+        true
+      )
+    );
+  });
+
   it('reads "Running low at" as an amount', async () => {
     const dialog = await openToorDal();
     const box = dialog.getByLabelText('Running low at');
