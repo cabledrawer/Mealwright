@@ -904,6 +904,7 @@ From the whole-0.9 review and the 0.9.5 questions. The mockups are in `docs/mock
 - **Starter packs (cabledrawer 5 Dec):** the Household pack's items get Not food on, and stay "Don't count it" (Staple).
 - **Starter packs, corrected (cabledrawer 5 Dec; replaces the line above):** the Household pack holds food staples (salt, sugar, oils, vinegar, tea and the like), so its items stay food: Not food stays off for them, and nothing is flagged on upgrade.
 - **New items offline (cabledrawer 5 Dec):** the sync action `new_food` gains an optional `not_food` field, so the Not food tick on a brand-new item also works offline. An older phone leaves it out, and the item is made as food.
+- **Words on the new-item and editor screens (cabledrawer 5 Dec):** the new-item dialog keeps its F119 words ("Pantry keeps it by" and today's hints) and only gains the **Not food** tick, with the hint "Kept out of recipes. It goes on the Household page when it's in a Home place." A not-food item's editor is headed **Item** and its sheet is labelled **Edit item**, as food reads "Ingredient" and "Edit ingredient".
 - **Offline (cabledrawer 4 Dec).** No new offline rules. A Shopping tick on a not-food item works offline exactly like food, including putting it away in a Home place.
 
 ### Decided for 0.11.0: Chores (cabledrawer 4–5 Dec)
