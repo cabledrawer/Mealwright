@@ -32,6 +32,7 @@
   let {
     foodId,
     variant,
+    notFoodHint = false,
     onname,
     onclose,
     onopen
@@ -41,6 +42,8 @@
     onname?: (name: string, notFood: boolean) => void;
     /** "sheet" on phones (with Done), "panel" beside the list on desktop. */
     variant: 'sheet' | 'panel';
+    /** The opener knew the item is Not food: the heading says "Item" while it loads. */
+    notFoodHint?: boolean;
     onclose?: () => void;
     /** Show another food instead ("name taken → open it"). */
     onopen?: (id: number) => void;
@@ -73,7 +76,8 @@
   });
 
   $effect(() => {
-    onname?.(food?.name ?? '', food?.not_food ?? false);
+    // Nothing to tell until the food has loaded (the opener's hint stands until then).
+    if (food) onname?.(food.name, food.not_food);
   });
 
   let renaming = $state(false);
@@ -318,7 +322,7 @@
 <div class="editor {variant}">
   {#if !food}
     <header>
-      <h2>Ingredient</h2>
+      <h2>{notFoodHint ? 'Item' : 'Ingredient'}</h2>
       {#if variant === 'sheet'}
         <Button small quiet onclick={() => onclose?.()}>Done</Button>
       {/if}

@@ -180,8 +180,10 @@
     // Beside the list where there is room; otherwise the panel or sheet over the page.
     startedOpen = false;
     if (sideBySide) {
+      panelName = '';
+      panelNotFood = food.not_food ?? false;
       selectedId = food.id;
-    } else ingredientEditor.open(food.id);
+    } else ingredientEditor.open(food.id, food.not_food ?? false);
   }
 
   /** "+ New ingredient: 'chilli flakes'" at the end of the results (F97): offered when what is
@@ -440,12 +442,13 @@
         {#if selectedId !== null}
           <aside
             class="panel"
-            aria-label={panelNotFood ? 'Edit item' : panelName ? `Edit ${panelName}` : 'Edit'}
+            aria-label={panelName ? `Edit ${panelName}` : panelNotFood ? 'Edit item' : 'Edit'}
           >
             {#key selectedId}
               <IngredientEditor
                 foodId={selectedId}
                 variant="panel"
+                notFoodHint={panelNotFood}
                 onname={(n, notFood) => {
                   panelName = n;
                   panelNotFood = notFood;

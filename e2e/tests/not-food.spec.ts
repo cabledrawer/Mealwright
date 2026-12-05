@@ -31,10 +31,10 @@ test('a new item ticked Not food is an item: its editor says Item, and it is kep
   const name = unique('Kitchen roll');
   await makeNotFoodItem(page, name);
 
-  // Its editor is the "Edit item" one, headed Item (phone: the sheet; computer: the side panel).
+  // Its editor opens, labelled by its name as food's is (phone: the sheet; computer: the side panel).
   const editor = isPhone(page)
-    ? page.getByRole('dialog', { name: 'Edit item' })
-    : page.getByRole('complementary', { name: 'Edit item' });
+    ? page.getByRole('dialog', { name: `Edit ${name}` })
+    : page.getByRole('complementary', { name: `Edit ${name}` });
   await expect(editor).toBeVisible();
   await expect(editor.getByRole('switch', { name: 'Not food', exact: true })).toHaveAttribute(
     'aria-checked',
@@ -88,7 +88,7 @@ test('the filter reads All, Food and Not food, opens on All, and tags not-food r
   await row.click();
   await expect(
     isPhone(page)
-      ? page.getByRole('dialog', { name: 'Edit item' })
-      : page.getByRole('complementary', { name: 'Edit item' }),
+      ? page.getByRole('dialog', { name: `Edit ${name}` })
+      : page.getByRole('complementary', { name: `Edit ${name}` }),
   ).toBeVisible();
 });

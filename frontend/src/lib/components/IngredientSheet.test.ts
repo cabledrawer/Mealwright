@@ -326,14 +326,33 @@ describe('the ingredient editor, opened from anywhere', () => {
     await expect.element(notFood).toHaveAttribute('aria-checked', 'true');
     await vi.waitFor(() => expect(requests.some((r) => r.method === 'PATCH')).toBe(true));
     expect(requests.find((r) => r.method === 'PATCH')!.body).toEqual({ not_food: true });
-    await expect.element(page.getByRole('dialog', { name: 'Edit item' })).toBeVisible();
+    // The name is known, so the label keeps it, as food's does.
+    await expect.element(page.getByRole('dialog', { name: 'Edit Toor dal' })).toBeVisible();
   });
 
-  it('a not-food item’s sheet is labelled “Edit item” from the start', async () => {
+  it('a not-food item’s sheet is labelled with its name, as food’s is', async () => {
     food = toorDal({ not_food: true, name: 'Toothpaste' });
     ingredientEditor.open(7);
     flushSync();
+    await expect.element(page.getByRole('dialog', { name: 'Edit Toothpaste' })).toBeVisible();
+  });
+
+  it('with no name yet, a known not-food item says “Edit item” and “Item”, food says “ingredient”', async () => {
+    fakeApi({
+      'GET /foods/7': [503, { detail: 'Busy' }],
+      'GET /places': [200, { places: PLACES }],
+      'GET /shops': [200, { shops: SHOPS }]
+    });
+    ingredientEditor.open(7, true);
+    flushSync();
     await expect.element(page.getByRole('dialog', { name: 'Edit item' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'Item', exact: true })).toBeVisible();
+    ingredientEditor.open(8);
+    flushSync();
+    await expect.element(page.getByRole('dialog', { name: 'Edit ingredient' })).toBeVisible();
+    await expect
+      .element(page.getByRole('heading', { name: 'Ingredient', exact: true }))
+      .toBeVisible();
   });
 
   it('a failed save puts the switch back and says so calmly', async () => {

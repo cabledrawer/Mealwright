@@ -7,9 +7,14 @@
   import { ingredientEditor } from '#lib/ingredientEditor.svelte.js';
 
   let dialog: HTMLDialogElement;
-  let name = $state('');
-  let notFood = $state(false);
   const foodId = $derived(ingredientEditor.foodId);
+  // What the editor told us about the food now open; a food opened before says nothing about
+  // this one. Until it has, a not-food item is "item" only if the opener knew.
+  let told = $state<{ id: number; name: string; notFood: boolean } | null>(null);
+  const name = $derived(told && told.id === foodId ? told.name : '');
+  const notFood = $derived(
+    told && told.id === foodId ? told.notFood : ingredientEditor.notFoodHint
+  );
 
   $effect(() => {
     if (foodId !== null && !dialog.open) {
@@ -29,7 +34,7 @@
 
 <dialog
   bind:this={dialog}
-  aria-label={notFood ? 'Edit item' : name ? `Edit ${name}` : 'Edit ingredient'}
+  aria-label={name ? `Edit ${name}` : notFood ? 'Edit item' : 'Edit ingredient'}
   oncancel={() => ingredientEditor.close()}
   onclick={closeOnBackdrop}
 >
@@ -44,9 +49,9 @@
           load={() => import('./IngredientEditor.svelte')}
           {foodId}
           variant="sheet"
+          notFoodHint={notFood}
           onname={(n, nf) => {
-            name = n;
-            notFood = nf;
+            told = { id: foodId ?? 0, name: n, notFood: nf };
           }}
           onclose={() => ingredientEditor.close()}
           onopen={(id) => ingredientEditor.open(id)}

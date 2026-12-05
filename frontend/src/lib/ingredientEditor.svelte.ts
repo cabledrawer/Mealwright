@@ -7,12 +7,18 @@ class IngredientEditorState {
   /** The food being edited, or null when the editor is closed. */
   foodId = $state<number | null>(null);
 
-  open(foodId: number): void {
+  /** The opener knew this item is Not food (its row said so): the heading and label say "Item"
+   *  from the first moment, before the editor has loaded. */
+  notFoodHint = $state(false);
+
+  open(foodId: number, notFood = false): void {
     this.foodId = foodId;
+    this.notFoodHint = notFood;
   }
 
   close(): void {
     this.foodId = null;
+    this.notFoodHint = false;
   }
 }
 
