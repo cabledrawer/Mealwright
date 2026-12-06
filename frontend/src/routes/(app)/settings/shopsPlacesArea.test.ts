@@ -58,6 +58,18 @@ describe('Shops & places: Kitchen or Home', () => {
     await expect.element(page.getByText('0 things', { exact: true })).toBeVisible();
   });
 
+  it('a place added here says 0 things straight away', async () => {
+    show({
+      'GET /places': [200, { places: PLACES.slice(0, 2) }],
+      'POST /places': [201, { id: 9, name: 'Garage', kind: 'cupboard', area: 'kitchen' }]
+    });
+    await page.getByRole('button', { name: '+ New place' }).click();
+    await page.getByRole('textbox', { name: 'New place' }).fill('Garage');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect.element(page.getByText('Garage', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('0 things', { exact: true })).toBeVisible();
+  });
+
   it('keeps the count after a rename', async () => {
     show({
       'PATCH /places/1': [200, { id: 1, name: 'Big fridge', kind: 'fridge', area: 'kitchen' }]

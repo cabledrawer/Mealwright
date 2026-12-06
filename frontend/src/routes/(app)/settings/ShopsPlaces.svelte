@@ -272,7 +272,7 @@
     placeNote = null;
     try {
       const place = await placesAndShops.addPlace(name, newKind);
-      if (!places.some((p) => p.id === place.id)) places = [...places, place];
+      if (!places.some((p) => p.id === place.id)) places = [...places, { ...place, things: 0 }];
       kitchen.wroteSettings();
       newPlace = '';
       addingPlace = false;
