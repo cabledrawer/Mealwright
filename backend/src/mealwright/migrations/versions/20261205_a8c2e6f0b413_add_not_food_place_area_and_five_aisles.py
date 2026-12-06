@@ -55,7 +55,10 @@ def _rewrite(change) -> None:  # type: ignore[no-untyped-def]
     for shop_id, raw in connection.execute(
         sa.text("SELECT id, aisle_order FROM shop WHERE aisle_order IS NOT NULL")
     ).all():
-        order = json.loads(raw) if isinstance(raw, str) else raw
+        try:
+            order = json.loads(raw) if isinstance(raw, str) else raw
+        except ValueError, RecursionError:
+            continue  # not readable as a list (release 0.10.0 security pass L1): left as it is
         if not isinstance(order, list):
             continue
         changed = change(order)

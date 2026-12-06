@@ -26,6 +26,7 @@ All notable changes to Mealwright are listed here. The format follows [Keep a Ch
 - **Image warnings fixed (CVE-2026-107494 and CVE-2026-124709, High; CVE-2026-124851, High).** The image upgrades `openssl`, `libssl3t64` and `openssl-provider-legacy` to 3.5.10-1~deb13u1 and `libzstd1` to 1.5.7+dfsg-1+deb13u1, as it does for zlib.
 - **The picomatch exception is gone (GHSA-fc5q-39xc-vjpf, High 8.7).** GitHub withdrew the warning on 19 Nov and the scanner no longer reports it, so it is removed from `frontend/osv-scanner.toml`.
 - **minimatch warning fixed (GHSA-g3hv-75wg-m249, Moderate; GitHub Dependabot alert #1).** The lint tools are updated: eslint 10.11.0 → 10.15.0 and typescript-eslint 8.71.0 → 8.73.0, which bring minimatch 11.0.9 (was 10.2.6). Its scanner exception is gone from `frontend/osv-scanner.toml`; only the picomatch one is left (since removed, below). Dev tools only: nothing in the app or the image changes.
+- **The upgrade skips a shop aisle order it cannot read (release security pass, L1).** A shop order that is not valid JSON, or is nested too deep to read, could only be in a hand-made database; it no longer stops the upgrade, and that row is left as it is. Test: `test_an_aisle_order_that_is_not_a_readable_list_is_left_alone`.
 
 ### Tests
 

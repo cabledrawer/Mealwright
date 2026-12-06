@@ -124,6 +124,29 @@ def test_the_columns_and_the_shop_orders_come_and_go(tmp_path: Path) -> None:
     assert "area" in _columns(engine, "place")
 
 
+def test_an_aisle_order_that_is_not_a_readable_list_is_left_alone(tmp_path: Path) -> None:
+    """Release 0.10.0 security pass L1: a hand-made database whose shop order isn't JSON, or is
+    nested past what Python reads, no longer stops the upgrade; that row is left as it is."""
+    engine = make_engine(f"sqlite:///{tmp_path / 'odd.db'}")
+    migrate.upgrade(engine, BEFORE)
+    odd = {"Broken": "not json [", "Deep": "[" * 100_000 + "]" * 100_000, "Usual": '["household"]'}
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "INSERT INTO household (id, name, created_at) VALUES (1, 'Home', '2026-10-01')"
+        )
+        for number, (name, raw) in enumerate(odd.items(), start=1):
+            connection.exec_driver_sql(
+                "INSERT INTO shop (id, household_id, name, position, aisle_order, created_at)"
+                " VALUES (?, 1, ?, ?, ?, '2026-10-01')",
+                (number, name, number, raw),
+            )
+    migrate.upgrade(engine, THIS)
+    with engine.connect() as connection:
+        rows = dict(connection.exec_driver_sql("SELECT name, aisle_order FROM shop").all())
+    assert rows["Broken"] == odd["Broken"] and rows["Deep"] == odd["Deep"]
+    assert json.loads(rows["Usual"]) == ["household", *NEW]
+
+
 def test_the_new_columns_match_the_models(tmp_path: Path) -> None:
     engine = make_engine(f"sqlite:///{tmp_path / 'new.db'}")
     migrate.upgrade(engine)
