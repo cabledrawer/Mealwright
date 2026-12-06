@@ -145,6 +145,10 @@ For the public trial, the owner publishes one 0.x image by hand with `.github/wo
    docker buildx imagetools inspect ghcr.io/cabledrawer/mealwright:0.9.5   # lists the platforms
    ```
 
+Why the `web` stage of the `Dockerfile` says `FROM --platform=$BUILDPLATFORM`: the website is only static files, the same on every platform, so it is built once, on the build machine's own platform, and both images copy the result. Building it under emulation froze the arm64 build of v0.10.0 until the run's time limit. The Python stage stays per-platform, because its libraries are native wheels. A test (`backend/tests/test_health.py`) keeps that line from being undone by accident.
+
+(The steps above use 0.9.5 as the example; they hold for any `v0.<number>.<number>` tag.)
+
 The code reaches GitHub through a Forgejo push mirror whose token should stay Contents-only. GitHub refuses a push that changes `.github/workflows/` from such a token, so push a workflow change by hand (`git push github main`). The mirror sends every branch and tag, so treat every branch pushed to the private repo as public. [move-to-github.md](move-to-github.md) section 2 has the facts and the proposals.
 
 ## Releasing 1.x (after the move to GitHub)
