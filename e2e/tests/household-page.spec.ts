@@ -118,3 +118,29 @@ test('phones: the six tabs fit at 320 px wide, and at 200% text, with no label o
     expect(sideways, size).toBeLessThanOrEqual(0);
   }
 });
+
+test('“Add to household” puts an item in its Home place, and Pantry’s Staples leave not-food ones to Household', async ({ page }) => {
+  const { place, name } = await homeItem(page, false);
+  const tag = stamp();
+  const bleach = `Bleach ${tag}`;
+  await call(page, 'POST', '/foods', { name: bleach, counted_as: 'count', not_food: true, staple: true });
+
+  await page.goto('/household');
+  await page.getByRole('button', { name: isPhone(page) ? 'Add to household' : '+ Add to household', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Add to household' });
+  await sheet.getByRole('searchbox', { name: 'Find an ingredient' }).fill(name);
+  await sheet.getByRole('button', { name, exact: true }).click();
+  await expect(sheet.getByLabel(/^Where/)).toContainText(place);
+  await expect(sheet.getByLabel(/^Where/).locator('option').first()).toHaveText(/^Bathroom /);
+  await sheet.getByLabel('Amount').fill('3');
+  await sheet.getByRole('button', { name: 'Add to household', exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+
+  // The not-food staple is on Household's Staples, and not on Pantry's.
+  await page.getByRole('group', { name: 'Filter' }).getByRole('button', { name: 'Staples' }).click();
+  await expect(page.getByRole('button', { name: `Add ${bleach} to the shopping list` })).toBeVisible();
+  await page.goto('/pantry');
+  await expect(page.getByRole('heading', { name: 'Pantry', level: 1 })).toBeVisible();
+  await expect(page.getByText(bleach)).toHaveCount(0);
+});

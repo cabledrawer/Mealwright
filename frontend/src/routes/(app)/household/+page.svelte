@@ -4,7 +4,9 @@
   // Like Pantry it needs the server. Chips: All · Running low · Staples. The same model as Pantry,
   // asked for the Home places (no Use soon, no tubs).
   import { browser } from '$app/env';
+  import { addToPantry } from '#lib/addToPantry.svelte.js';
   import { untrack } from 'svelte';
+  import Lazy from '#lib/components/Lazy.svelte';
   import FilterChips from '#lib/components/FilterChips.svelte';
   import EmptyState from '#lib/components/EmptyState.svelte';
   import Icon from '#lib/components/Icon.svelte';
@@ -18,6 +20,8 @@
   import { householdLow } from '#lib/household.svelte.js';
   import { live } from '#lib/live.svelte.js';
   import { network } from '#lib/network.svelte.js';
+  import { needsServer } from '#lib/downWords.js';
+  import { toasts } from '#lib/toast.svelte.js';
   import { PantryModel } from '#lib/pantry.svelte.js';
   import { PantryList, listLabel } from '#lib/pantryList.svelte.js';
   import { plural } from '#lib/words.js';
@@ -93,6 +97,20 @@
   const showPlaces = $derived(model.filter !== 'staples');
   const showStaples = $derived(model.filter !== 'running_low');
   const offlinePage = $derived(!household && network.down);
+
+  /** "+ Add to household": the sheet online; offline, a toast says why it can't open, as on Pantry. */
+  function addClicked() {
+    if (network.offline) {
+      toasts.show(
+        needsServer(
+          network.deviceOffline,
+          'Adding to the household needs your Mealwright server. Try again when you’re back online.'
+        )
+      );
+      return;
+    }
+    addToPantry.show();
+  }
 </script>
 
 <svelte:document
@@ -111,7 +129,22 @@
   title="Household"
   overline={phone || !household ? undefined : `${summary}${low ? ` · ${low} running low` : ''}`}
   count={phone ? countLine : undefined}
-/>
+>
+  {#snippet actions()}
+    <!-- Nothing to add to while the page only says the server is needed, or there is no Home place. -->
+    {#if offlinePage || (household && places.length === 0)}
+      <!-- no button -->
+    {:else if phone}
+      <button type="button" class="add-round" aria-label="Add to household" onclick={addClicked}
+        ><Icon name="plus" size={20} stroke={2.4} /></button
+      >
+    {:else}
+      <button type="button" class="add-pill" aria-label="+ Add to household" onclick={addClicked}
+        ><Icon name="plus" size={16} stroke={2.4} />Add to household</button
+      >
+    {/if}
+  {/snippet}
+</PageHeader>
 
 {#if offlinePage}
   <OfflineNote screen="Household" />
@@ -123,9 +156,7 @@
 {:else if !household}
   <Loading />
 {:else if places.length === 0}
-  <EmptyState title="No Home places yet">
-    Mark a place as Home in Settings, Shops &amp; places, and what you keep there shows here.
-  </EmptyState>
+  <EmptyState title="No Home places yet">Mark one in Settings, Shops &amp; places.</EmptyState>
 {:else}
   <div class="page">
     <FilterChips
@@ -196,7 +227,47 @@
   </div>
 {/if}
 
+{#if addToPantry.wanted}
+  <Lazy
+    load={() => import('#lib/components/AddToPantry.svelte')}
+    onfail={() => addToPantry.fail()}
+    {model}
+    {places}
+    today={household?.today ?? new Date().toISOString().slice(0, 10)}
+    household
+  />
+{/if}
+
 <style>
+  .add-round {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: none;
+    border-radius: var(--radius-full);
+    background: var(--color-inverse);
+    color: var(--color-inverse-text);
+    cursor: pointer;
+  }
+
+  .add-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 18px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: var(--color-inverse);
+    color: var(--color-inverse-text);
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+  }
+
   .page {
     display: flex;
     flex-direction: column;

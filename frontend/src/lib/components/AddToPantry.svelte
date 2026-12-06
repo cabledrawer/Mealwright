@@ -27,7 +27,19 @@
   import Icon from './Icon.svelte';
   import { couldntLoad } from '#lib/errorWords.js';
 
-  let { model, places, today }: { model: PantryModel; places: Place[]; today: string } = $props();
+  let {
+    model,
+    places,
+    today,
+    household = false
+  }: {
+    model: PantryModel;
+    places: Place[];
+    today: string;
+    /** The Household page's add (cabledrawer 5 Dec): titled "Add to household", Home places first. */
+    household?: boolean;
+  } = $props();
+  const what = $derived(household ? 'Add to household' : 'Add to pantry');
 
   const uid = $props.id();
   let form = $state<HTMLFormElement>();
@@ -44,10 +56,18 @@
   let problem = $state<string | null>(null);
   let addingPlace = $state(false);
   /** The pantry's places, and any made here with "+ Place" before the pantry has reloaded. */
-  const allPlaces = $derived([
-    ...places,
-    ...placesAndShops.places.filter((p) => !places.some((q) => q.id === p.id))
-  ]);
+  const allPlaces = $derived.by(() => {
+    const others = placesAndShops.places.filter((p) => !places.some((q) => q.id === p.id));
+    // On Household the page's own places are the Home ones and come first, then any other Home
+    // place, then the Kitchen ones.
+    return household
+      ? [
+          ...places,
+          ...others.filter((p) => p.area === 'home'),
+          ...others.filter((p) => p.area !== 'home')
+        ]
+      : [...places, ...others];
+  });
 
   $effect(() => {
     if (addToPantry.open) {
@@ -100,7 +120,11 @@
             ? 'ml'
             : (loaded.count_word_plural ?? 'items');
       placeId =
-        loaded.place?.id ?? places.find((p) => p.kind === 'cupboard')?.id ?? places[0]?.id ?? null;
+        loaded.place?.id ??
+        (household
+          ? allPlaces[0]?.id
+          : (places.find((p) => p.kind === 'cupboard')?.id ?? places[0]?.id)) ??
+        null;
     } catch (error) {
       // The words follow the cause, like the pages (cabledrawer 30 Oct).
       problem = cantReach(error)
@@ -221,7 +245,7 @@
 </script>
 
 {#if addToPantry.open}
-  <Sheet title="Add to pantry" size="large" onclose={() => addToPantry.close()}>
+  <Sheet title={what} size="large" onclose={() => addToPantry.close()}>
     <form class="body" bind:this={form} onsubmit={submit}>
       <section aria-labelledby="{uid}-what">
         <h3 id="{uid}-what">What</h3>
@@ -373,9 +397,7 @@
 
       <ButtonRow>
         <Button fill onclick={() => addToPantry.close()}>Cancel</Button>
-        <Button type="submit" disabled={!food || food.staple || network.offline}
-          >Add to pantry</Button
-        >
+        <Button type="submit" disabled={!food || food.staple || network.offline}>{what}</Button>
       </ButtonRow>
     </form>
   </Sheet>

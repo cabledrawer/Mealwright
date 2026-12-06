@@ -1,9 +1,11 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
+import { addToPantry } from '#lib/addToPantry.svelte.js';
 import { householdLow } from '#lib/household.svelte.js';
 import { network } from '#lib/network.svelte.js';
 import { session } from '#lib/session.svelte.js';
+import { PLACES, toorDal } from '#lib/testing/fakeApi.js';
 import { fakeShopping, ME, sampleCopy } from '#lib/testing/fakeShopping.js';
 import { group, lot } from '#lib/testing/fakePantry.js';
 import { dropPhone, freshPhone } from '#lib/testing/phone.js';
@@ -55,7 +57,19 @@ describe('the Household page', () => {
     server = fakeShopping(sampleCopy(), {
       'GET /pantry?area=home': [200, answer ?? sample()],
       'GET /pantry?filter=running_low&area=home': [200, sample('running_low')],
-      'GET /pantry?filter=staples&area=home': [200, sample('staples')]
+      'GET /pantry?filter=staples&area=home': [200, sample('staples')],
+      'GET /places': [200, { places: PLACES }],
+      'GET /shops': [200, { shops: [] }],
+      'GET /foods/7': [200, toorDal()],
+      'GET /foods?q=toor&limit=8': [
+        200,
+        {
+          foods: [{ id: 7, name: 'Toor dal', other_names: [], matched_name: null, maybe_same: [] }],
+          counts: {},
+          total: 1,
+          next: null
+        }
+      ]
     });
     await page.viewport(width, 1000);
     mounted.push(mount(Household, { target: document.body }));
@@ -72,6 +86,7 @@ describe('the Household page', () => {
   });
 
   afterEach(async () => {
+    addToPantry.close();
     await dropPhone();
     for (const component of mounted.splice(0)) unmount(component);
     document.body.innerHTML = '';
@@ -141,5 +156,44 @@ describe('the Household page', () => {
       staples: []
     });
     await expect.element(page.getByText('No Home places yet')).toBeVisible();
+    // Cabledrawer 5 Dec: the title and the line, with exactly these words; no add button.
+    expect(document.querySelector('.empty')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'No Home places yet Mark one in Settings, Shops & places.'
+    );
+    expect(page.getByRole('button', { name: /Add to household/ }).elements()).toHaveLength(0);
+  });
+
+  it('computer: "+ Add to household" opens the add sheet, titled Add to household', async () => {
+    await render(1300);
+    const button = page.getByRole('button', { name: '+ Add to household', exact: true });
+    expect(button.element().textContent?.trim()).toBe('Add to household');
+    expect(button.element().querySelector('svg')).not.toBeNull();
+    await button.click();
+    await expect.element(page.getByRole('dialog', { name: 'Add to household' })).toBeVisible();
+    expect(page.getByRole('dialog', { name: 'Add to pantry' }).elements()).toHaveLength(0);
+    expect(toasts.current).toBeNull();
+  });
+
+  it('phone: the round + is named Add to household', async () => {
+    await render(390);
+    const button = page.getByRole('button', { name: 'Add to household', exact: true });
+    expect(button.element().textContent?.trim()).toBe('');
+    await button.click();
+    await expect.element(page.getByRole('dialog', { name: 'Add to household' })).toBeVisible();
+  });
+
+  it('the add sheet lists the Home places first', async () => {
+    await render(1300);
+    await page.getByRole('button', { name: '+ Add to household', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: 'Add to household' });
+    await sheet.getByRole('searchbox', { name: 'Find an ingredient' }).fill('toor');
+    await sheet.getByRole('button', { name: 'Toor dal' }).click();
+    await expect.element(sheet.getByLabelText(/^Where/)).toBeVisible();
+    const options = [...document.querySelectorAll('select.where option')].map((o) =>
+      o.textContent?.trim()
+    );
+    expect(options.slice(0, 2)).toEqual(['Bathroom', 'Under the sink']);
+    // The button on the sheet carries the same title.
+    await expect.element(sheet.getByRole('button', { name: 'Add to household' })).toBeVisible();
   });
 });
