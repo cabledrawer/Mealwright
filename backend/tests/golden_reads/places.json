@@ -4,25 +4,29 @@
 "area": "kitchen",
 "id": 1,
 "kind": "fridge",
-"name": "Fridge"
+"name": "Fridge",
+"things": 5
 },
 {
 "area": "kitchen",
 "id": 2,
 "kind": "freezer",
-"name": "Freezer"
+"name": "Freezer",
+"things": 4
 },
 {
 "area": "kitchen",
 "id": 3,
 "kind": "cupboard",
-"name": "Cupboard"
+"name": "Cupboard",
+"things": 4
 },
 {
 "area": "kitchen",
 "id": 4,
 "kind": "cupboard",
-"name": "Spice rack"
+"name": "Spice rack",
+"things": 2
 }
 ]
 }

@@ -910,6 +910,7 @@ From the whole-0.9 review and the 0.9.5 questions. The mockups are in `docs/mock
 - **Phones keep both (cabledrawer 5 Dec):** a phone's catch-up carries each item's Not food and each place's Kitchen or Home, so its offline copy is complete.
 - **Words in use (cabledrawer 5 Dec):** a plan refuses a not-food item with "That item can't go in the plan."; the Ingredients filter's group is labelled "Show only"; the count line keeps "· shared by …" after "N not food" when the household shares.
 - **Not-food items picked by hand (cabledrawer 5 Dec):** matching never suggests a not-food item, but a person can pick one for a recipe line themselves (for example a new ingredient named like a not-food item during an import). The line keeps it, and when the recipe is planned it goes on the shopping list like any line.
+- **Place counts (cabledrawer 5 Dec):** each place in Settings, Shops & places shows how many things are kept there ("3 things"), as in the mockup.
 
 ### Decided for 0.11.0: Chores (cabledrawer 4–5 Dec)
 

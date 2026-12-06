@@ -188,7 +188,7 @@
     placeNote = null;
     try {
       const done = await renamePlace(place.id, name);
-      places = places.map((p) => (p.id === place.id ? done : p));
+      places = places.map((p) => (p.id === place.id ? { ...done, things: p.things } : p));
       refreshShared();
       return true;
     } catch (error) {
@@ -213,6 +213,12 @@
       saved: refreshShared
     });
   }
+
+  /** "3 things" under a place's name (the mockup's words); nothing until the count is known. */
+  const thingsHere = (place: Place) =>
+    place.things === undefined
+      ? null
+      : `${place.things} ${plural(place.things, 'thing', 'things')}`;
 
   /** The last of its kind can't go: Mealwright needs a Fridge and a Freezer. */
   function lastOfKind(place: Place): string | null {
@@ -338,6 +344,7 @@
     onrename={renamePlaceTo}
     onremove={(place) => removePlaceRow(place)}
     removeBlocked={lastOfKind}
+    note={thingsHere}
   >
     {#snippet after(place)}
       <span class="kind">{kindLabel(place.kind)}</span>

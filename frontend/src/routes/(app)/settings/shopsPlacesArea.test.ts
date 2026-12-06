@@ -10,9 +10,9 @@ import ShopsPlaces from './ShopsPlaces.svelte';
 
 // Settings › Shops & places: the Kitchen / Home switch on every place (0.10.0).
 const PLACES = [
-  { id: 1, name: 'Fridge', kind: 'fridge', area: 'kitchen' },
-  { id: 2, name: 'Freezer', kind: 'freezer', area: 'kitchen' },
-  { id: 5, name: 'Bathroom', kind: 'cupboard', area: 'home' }
+  { id: 1, name: 'Fridge', kind: 'fridge', area: 'kitchen', things: 8 },
+  { id: 2, name: 'Freezer', kind: 'freezer', area: 'kitchen', things: 1 },
+  { id: 5, name: 'Bathroom', kind: 'cupboard', area: 'home', things: 0 }
 ];
 
 describe('Shops & places: Kitchen or Home', () => {
@@ -49,6 +49,25 @@ describe('Shops & places: Kitchen or Home', () => {
     const bathroom = page.getByRole('radiogroup', { name: 'Bathroom shows on' });
     await expect.element(bathroom.getByRole('radio', { name: 'Home' })).toBeChecked();
     await expect.element(page.getByRole('radiogroup', { name: 'Freezer shows on' })).toBeVisible();
+  });
+
+  it('says how many things are kept in each place, as the mockup does', async () => {
+    show();
+    await expect.element(page.getByText('8 things', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('1 thing', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('0 things', { exact: true })).toBeVisible();
+  });
+
+  it('keeps the count after a rename', async () => {
+    show({
+      'PATCH /places/1': [200, { id: 1, name: 'Big fridge', kind: 'fridge', area: 'kitchen' }]
+    });
+    await page.getByRole('button', { name: 'Rename Fridge' }).click();
+    const box = page.getByRole('textbox', { name: 'Name of Fridge' });
+    await box.fill('Big fridge');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.element(page.getByText('Big fridge', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('8 things', { exact: true })).toBeVisible();
   });
 
   it('switching a place to Home sends only its area and shows it at once', async () => {

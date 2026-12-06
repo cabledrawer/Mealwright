@@ -42,18 +42,32 @@ class PlaceOut(BaseModel):
     area: Literal["kitchen", "home"] = "kitchen"
 
 
+class PlaceListed(PlaceOut):
+    """A place in `GET /places`: with how many packets and tubs have something left in them
+    here, the number the place-removal check counts (0.10.0, cabledrawer 5 Dec)."""
+
+    things: int
+
+
 class PlacesOut(BaseModel):
     """D3 (BE17): every list comes in an object, named after what it holds."""
 
-    places: list[PlaceOut]
+    places: list[PlaceListed]
 
 
 @router.get("/places")
 def list_places(kitchen: Here) -> PlacesOut:
     """Where food lives at home, in order."""
+    counts = removals.things_by_place(kitchen.db, kitchen.household_id)
     return PlacesOut(
         places=[
-            PlaceOut(id=p.id, name=p.name, kind=p.kind, area=p.area)  # type: ignore[arg-type]
+            PlaceListed(
+                id=p.id,
+                name=p.name,
+                kind=p.kind,  # type: ignore[arg-type]
+                area=p.area,  # type: ignore[arg-type]
+                things=counts.get(p.id, 0),
+            )
             for p in places(kitchen.db, kitchen.household_id)
         ]
     )

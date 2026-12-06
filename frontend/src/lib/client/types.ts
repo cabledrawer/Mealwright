@@ -15,6 +15,8 @@ export interface Place extends Ref {
   kind: PlaceKind;
   /** Left out by an older answer: read as kitchen. */
   area?: PlaceArea;
+  /** How many packets and tubs with something left are kept here (`GET /places`, 0.10.0). */
+  things?: number;
 }
 
 export type Shop = Ref;

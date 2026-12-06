@@ -357,7 +357,13 @@ def test_an_empty_place_is_removed_and_undo_makes_it_again(kitchen: TestClient) 
     ok(kitchen.post(f"{API}/changes/{removed['change']['id']}/undo"))
     back = ok(kitchen.get(f"{API}/places"))["places"]
     assert names(back) == ["Fridge", "Freezer", "Cupboard", "Spice rack"]
-    assert back[3] == {"id": spice, "name": "Spice rack", "kind": "cupboard", "area": "kitchen"}
+    assert back[3] == {
+        "id": spice,
+        "name": "Spice rack",
+        "kind": "cupboard",
+        "area": "kitchen",
+        "things": 0,
+    }
 
 
 def test_a_home_place_comes_back_as_a_home_place_after_undo(kitchen: TestClient) -> None:
@@ -383,6 +389,26 @@ def test_a_place_with_things_in_it_says_how_many_and_stays(kitchen: TestClient) 
     assert body["things"] == 3
     assert body["detail"] == "Cupboard has 3 things in it. Move them to…"
     assert "Cupboard" in names(ok(kitchen.get(f"{API}/places"))["places"])
+
+
+def test_each_place_says_how_many_things_are_kept_there(
+    kitchen: TestClient, neighbour: TestClient
+) -> None:
+    cupboard = place_id(kitchen, "Cupboard")
+    fridge = place_id(kitchen, "Fridge")
+    for number in range(3):
+        stock(kitchen, food(kitchen, f"Rice {number}")["id"], cupboard)
+    stock(kitchen, food(kitchen, "Milk")["id"], fridge)
+    # Another household's things, in its own places, do not count here.
+    for number in range(2):
+        stock(neighbour, food(neighbour, f"Beans {number}")["id"], place_id(neighbour, "Cupboard"))
+
+    counts = {p["name"]: p["things"] for p in ok(kitchen.get(f"{API}/places"))["places"]}
+    assert counts["Cupboard"] == 3 and counts["Fridge"] == 1 and counts["Freezer"] == 0
+    # The same number the place-removal check gives.
+    assert kitchen.delete(f"{API}/places/{cupboard}").json()["things"] == counts["Cupboard"]
+    theirs = {p["name"]: p["things"] for p in ok(neighbour.get(f"{API}/places"))["places"]}
+    assert theirs["Cupboard"] == 2
 
 
 def test_things_in_a_place_move_then_it_goes_and_undo_puts_everything_back(

@@ -16,6 +16,7 @@
     onrename,
     onremove,
     removeBlocked,
+    note,
     after
   }: {
     items: T[];
@@ -28,6 +29,8 @@
     onremove?: (item: T) => void;
     /** A reason this row can't be deleted (its Delete is greyed out and says so). */
     removeBlocked?: (item: T) => string | null;
+    /** A small line under the name ('3 things'). */
+    note?: (item: T) => string | null;
     /** What goes after the name: a kind, a switch. */
     after?: Snippet<[T]>;
   } = $props();
@@ -127,7 +130,10 @@
           <Button small type="submit">Save</Button>
         </form>
       {:else}
-        <span class="name">{item.name}</span>
+        <span class="nm">
+          <span class="name">{item.name}</span>
+          {#if note?.(item)}<span class="sub">{note(item)}</span>{/if}
+        </span>
         {#if after}{@render after(item)}{/if}
         <span class="buttons">
           <button
@@ -214,13 +220,25 @@
     cursor: grab;
   }
 
-  .name {
+  .nm {
+    display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
     min-width: min(min-content, 100%);
     max-width: 100%;
+  }
+
+  .name {
     overflow-wrap: break-word;
     font-size: var(--text-md);
     font-weight: var(--weight-bold);
+  }
+
+  .sub {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
   }
 
   .buttons {

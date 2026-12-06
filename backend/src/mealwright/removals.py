@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import status
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session as DbSession
 
 from mealwright import change_kinds, shopping
@@ -98,23 +98,28 @@ def remove_shop(kitchen: Kitchen, shop: Shop) -> Change:
 # --- Places -----------------------------------------------------------------------------------
 
 
+def things_by_place(
+    db: DbSession, household_id: int, place_id: int | None = None
+) -> dict[int, int]:
+    """Packets and tubs with something left in them, per place, in one query however many
+    places. A place with nothing left is missing from the answer."""
+    lots = select(StockLot.place_id.label("place_id")).where(
+        StockLot.household_id == household_id, StockLot.amount_milli > 0
+    )
+    tubs = select(Tub.place_id.label("place_id")).where(
+        Tub.household_id == household_id, Tub.amount_quarters > 0
+    )
+    if place_id is not None:
+        lots = lots.where(StockLot.place_id == place_id)
+        tubs = tubs.where(Tub.place_id == place_id)
+    kept = lots.union_all(tubs).subquery()
+    rows = db.execute(select(kept.c.place_id, func.count()).group_by(kept.c.place_id))
+    return {found: n for found, n in rows if found is not None}
+
+
 def things_in(db: DbSession, place: Place) -> int:
     """Packets and tubs with something left in them, here."""
-    lots = db.scalars(
-        select(StockLot.id).where(
-            StockLot.household_id == place.household_id,
-            StockLot.place_id == place.id,
-            StockLot.amount_milli > 0,
-        )
-    )
-    tubs = db.scalars(
-        select(Tub.id).where(
-            Tub.household_id == place.household_id,
-            Tub.place_id == place.id,
-            Tub.amount_quarters > 0,
-        )
-    )
-    return len(list(lots)) + len(list(tubs))
+    return things_by_place(db, place.household_id, place.id).get(place.id, 0)
 
 
 def remove_place(kitchen: Kitchen, place: Place, move_to: Place | None) -> Change:
