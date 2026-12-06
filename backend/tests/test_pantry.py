@@ -924,3 +924,17 @@ def test_pantry_group_says_whether_its_item_is_not_food(kitchen: TestClient) -> 
     groups = {g["food"]["name"]: g["food"] for p in pantry(kitchen)["places"] for g in p["groups"]}
     assert groups["Soap"]["not_food"] is True
     assert groups["Rice"]["not_food"] is False
+
+
+def test_pantry_staples_are_food_only_and_household_has_the_not_food_ones(
+    kitchen: TestClient,
+) -> None:
+    """Cabledrawer 5 Dec: Pantry's Staples shows food staples only; Household's shows the
+    not-food ones, and each filter says the same."""
+    food(kitchen, "Bleach", not_food=True, staple=True)
+    food(kitchen, "Salt", staple=True)
+    for filter in ("all", "staples"):
+        assert [s["name"] for s in pantry(kitchen, filter=filter)["staples"]] == ["Salt"]
+        assert [s["name"] for s in pantry(kitchen, area="home", filter=filter)["staples"]] == [
+            "Bleach"
+        ]

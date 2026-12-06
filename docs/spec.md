@@ -911,6 +911,7 @@ From the whole-0.9 review and the 0.9.5 questions. The mockups are in `docs/mock
 - **Words in use (cabledrawer 5 Dec):** a plan refuses a not-food item with "That item can't go in the plan."; the Ingredients filter's group is labelled "Show only"; the count line keeps "· shared by …" after "N not food" when the household shares.
 - **Not-food items picked by hand (cabledrawer 5 Dec):** matching never suggests a not-food item, but a person can pick one for a recipe line themselves (for example a new ingredient named like a not-food item during an import). The line keeps it, and when the recipe is planned it goes on the shopping list like any line.
 - **Place counts (cabledrawer 5 Dec):** each place in Settings, Shops & places shows how many things are kept there ("3 things"), as in the mockup.
+- **Household details (cabledrawer 5 Dec):** the phone's tab labels stop growing at 14 px so six tabs fit on one line down to 320 px wide; the Household page has "+ Add to household", like Pantry's add; Pantry's Staples shows food only and Household's shows not-food items; with no Home places the page says "No Home places yet. Mark one in Settings, Shops & places."
 
 ### Decided for 0.11.0: Chores (cabledrawer 4–5 Dec)
 
