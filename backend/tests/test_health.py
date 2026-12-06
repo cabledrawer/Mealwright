@@ -53,6 +53,15 @@ def test_the_image_healthcheck_ignores_an_environment_proxy() -> None:
     assert "urlopen" not in check
 
 
+def test_only_the_web_stage_is_built_on_the_build_machines_own_platform() -> None:
+    dockerfile = (Path(__file__).resolve().parents[2] / "Dockerfile").read_text()
+    froms = [line for line in dockerfile.splitlines() if line.startswith("FROM ")]
+    web = [line for line in froms if line.endswith(" AS web")]
+    assert len(web) == 1
+    assert "--platform=$BUILDPLATFORM " in web[0]
+    assert not [line for line in froms if line not in web and "--platform" in line]
+
+
 def test_both_health_answers_are_never_kept(client: TestClient, tmp_path: Path) -> None:
     assert client.get("/api/v1/health").headers["cache-control"] == "no-store"
     broken = create_engine(f"sqlite:///{tmp_path}")

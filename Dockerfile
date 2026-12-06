@@ -3,7 +3,9 @@
 # Base images are pinned by digest; change them on purpose, in their own commit.
 
 # --- 1. Build the web app ---------------------------------------------------------------
-FROM node:24-trixie-slim@sha256:7f486cabe892bff8fef04c0f7da8dba84a560be3e4e2740b7a86afc57ebec315 AS web
+# The website is only static files, the same on every platform, so it is built once on the build
+# machine's own platform. Building it under emulation froze the arm64 build of v0.10.0.
+FROM --platform=$BUILDPLATFORM node:24-trixie-slim@sha256:7f486cabe892bff8fef04c0f7da8dba84a560be3e4e2740b7a86afc57ebec315 AS web
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false NPM_CONFIG_AUDIT=false
 WORKDIR /src/frontend
 # The libraries first, from the package files alone: this layer is reused until a library
