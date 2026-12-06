@@ -43,8 +43,9 @@ class PlaceOut(BaseModel):
 
 
 class PlaceListed(PlaceOut):
+    # (0.10.0, cabledrawer 5 Dec; a comment, not a docstring: openapi.json is public.)
     """A place in `GET /places`: with how many packets and tubs have something left in them
-    here, the number the place-removal check counts (0.10.0, cabledrawer 5 Dec)."""
+    here, the number the place-removal check counts."""
 
     things: int
 

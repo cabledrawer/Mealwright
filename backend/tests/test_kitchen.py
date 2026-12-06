@@ -15,10 +15,10 @@ API = "/api/v1"
 
 def test_four_default_places(kitchen: TestClient) -> None:
     assert kitchen.get(f"{API}/places").json()["places"] == [
-        {"id": 1, "name": "Fridge", "kind": "fridge", "area": "kitchen"},
-        {"id": 2, "name": "Freezer", "kind": "freezer", "area": "kitchen"},
-        {"id": 3, "name": "Cupboard", "kind": "cupboard", "area": "kitchen"},
-        {"id": 4, "name": "Spice rack", "kind": "cupboard", "area": "kitchen"},
+        {"id": 1, "name": "Fridge", "kind": "fridge", "area": "kitchen", "things": 0},
+        {"id": 2, "name": "Freezer", "kind": "freezer", "area": "kitchen", "things": 0},
+        {"id": 3, "name": "Cupboard", "kind": "cupboard", "area": "kitchen", "things": 0},
+        {"id": 4, "name": "Spice rack", "kind": "cupboard", "area": "kitchen", "things": 0},
     ]
 
 
@@ -69,7 +69,7 @@ def test_add_a_place(kitchen: TestClient) -> None:
         "Spice rack",
         "Garage fridge",
     ]
-    assert listed[-1] == made
+    assert listed[-1] == {**made, "things": 0}
     # The next one goes after it.
     kitchen.post(f"{API}/places", json={"name": "Chest freezer", "kind": "freezer"})
     assert kitchen.get(f"{API}/places").json()["places"][-1]["name"] == "Chest freezer"
