@@ -183,8 +183,9 @@ test('on a long page the sidebar, with its theme switch, and the editor stay in 
 }) => {
   test.skip(isPhone(page), 'desktop layout');
   for (let i = 0; i < 14; i++) await makeFood(page, `Long list ${i}`);
-  // 600 high, not 520: the Import item (F113) makes the sidebar one row taller.
-  await page.setViewportSize({ width: 1280, height: 600 });
+  // 680 high, not 520: the Import item (F113) and the Household item (0.10.0) each make the
+  // sidebar one row taller; it scrolls inside itself when the window is shorter than its rows.
+  await page.setViewportSize({ width: 1280, height: 680 });
   await page.goto('/recipes/ingredients');
   const list = page.getByRole('region', { name: 'All ingredients' });
   await list.getByRole('button').first().waitFor();

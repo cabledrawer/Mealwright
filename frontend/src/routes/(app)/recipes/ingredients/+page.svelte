@@ -453,7 +453,12 @@
                   panelName = n;
                   panelNotFood = notFood;
                 }}
-                onclose={() => (selectedId = null)}
+                onclose={() => {
+                  // The panel only closes itself when its ingredient is gone: drop the row at once, or
+                  // the desktop's "open the first one" picks the deleted row again before the list reloads.
+                  list.foods = list.foods.filter((f) => f.id !== selectedId);
+                  selectedId = null;
+                }}
                 onopen={(id) => {
                   startedOpen = false;
                   selectedId = id;
