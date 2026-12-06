@@ -472,7 +472,7 @@ def pantry(
     way Ingredients does (other names too). Each place's `items` counts what is shown, under the
     search and the filter, so it never disagrees with the card's "Nothing in the…" line.
     `area=home` (0.10.0) gives the Household page: the same shape for the Home places, and the
-    not-food staples; the Pantry's staples are food only (cabledrawer 5 Dec)."""
+    not-food staples; the Pantry's staples are food only."""
     view = Pantry(kitchen)
     needle = fold(q.strip())
     names = names_by_food(kitchen) if needle else {}
