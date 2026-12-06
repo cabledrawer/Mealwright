@@ -89,7 +89,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     marks = ", ".join(f":k{n}" for n in range(len(NEW_AISLES)))
     op.get_bind().execute(
-        sa.text(f"UPDATE food SET aisle = 'household' WHERE aisle IN ({marks})"),  # noqa: S608
+        sa.text(f"UPDATE food SET aisle = 'household' WHERE aisle IN ({marks})"),  # noqa: S608  # nosec B608
         {f"k{n}": key for n, key in enumerate(NEW_AISLES)},
     )
     _rewrite(lambda order: [key for key in order if key not in NEW_AISLES])
