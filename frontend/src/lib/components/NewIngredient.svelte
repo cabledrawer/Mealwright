@@ -205,6 +205,7 @@
       {#if !pending?.forRecipe}
         <label class="tick">
           <input type="checkbox" bind:checked={notFood} aria-describedby="{uid}-not-food-hint" />
+          <span class="box" aria-hidden="true"></span>
           <span class="tick-text">
             <span class="label">Not food</span>
             <span class="hint" id="{uid}-not-food-hint"
@@ -357,6 +358,7 @@
   }
 
   .tick {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-6);
@@ -368,13 +370,45 @@
     cursor: pointer;
   }
 
+  /* The real checkbox covers the whole row (a 44 px target); a drawn box shows its state. */
   .tick input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .tick .box {
     flex: none;
+    display: grid;
+    place-items: center;
     width: 1.25rem;
     height: 1.25rem;
-    min-height: 0;
-    padding: 0;
-    accent-color: var(--color-accent);
+    border: 2px solid var(--color-field-border);
+    border-radius: 6px;
+    background: var(--color-field);
+    color: var(--color-inverse-text);
+    font-size: var(--text-base);
+    line-height: 1;
+  }
+
+  .tick input:checked + .box {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+  }
+
+  .tick input:checked + .box::after {
+    content: '✓';
+  }
+
+  .tick input:focus-visible + .box {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .tick-text {
